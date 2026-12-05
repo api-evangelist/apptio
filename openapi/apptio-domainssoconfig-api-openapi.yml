@@ -1,0 +1,473 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Domain SSO Config API
+  description: Operations for Domain SSO Configs
+tags:
+- name: domainSSOConfig
+  description: Operations for Domain SSO Configs
+paths:
+  /api/v2/domain/ssoconfigurations:
+    put:
+      tags:
+      - domainSSOConfig
+      description: Set keepSSOGrantedEnvUsers=true when disabling auto-provisioning to retain SSO-granted environment users as direct users. Defaults to false.
+      operationId: updateConfig
+      parameters:
+      - name: keepSSOGrantedEnvUsers
+        in: query
+        schema:
+          type: boolean
+          default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainSSOConfigurations'
+        required: true
+      responses:
+        default:
+          description: default response
+          content:
+            application/json: {}
+      summary: Update config
+      x-summary-source: derived
+    post:
+      tags:
+      - domainSSOConfig
+      operationId: createConfig
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainSSOConfigurations'
+        required: true
+      responses:
+        default:
+          description: default response
+          content:
+            application/json: {}
+      summary: Create config
+      x-summary-source: derived
+    delete:
+      tags:
+      - domainSSOConfig
+      operationId: deleteConfig
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainSSOConfigurations'
+      responses:
+        default:
+          description: default response
+          content:
+            application/json: {}
+      summary: Delete config
+      x-summary-source: derived
+  /api/v2/domain/ssoconfigurations/expiringcredentials:
+    get:
+      tags:
+      - domainSSOConfig
+      summary: Get SSO Configs with SAML certificates or OIDC secrets that are approaching…
+      description: 'Get SAML and OIDC SSO Configs with certificates that are approaching expiration
+
+        Optional Query Parameters:
+
+        daysUntilExpired: threshold for expiring credentials. Defaults to 30
+
+        Permissions:
+
+        Logged in User must be an Apptian'
+      operationId: getExpiringCredentialsReport
+      parameters:
+      - name: daysUntilExpired
+        in: query
+        schema:
+          type: integer
+          format: int32
+          default: 30
+      - name: includeEncryptCert
+        in: query
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiKeyAccess'
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/domain/ssoconfigurations/idpinitiatedurl:
+    get:
+      tags:
+      - domainSSOConfig
+      operationId: getIdPInitiatedUrl
+      responses:
+        default:
+          description: default response
+          content:
+            application/json: {}
+      summary: Get id PInitiated url
+      x-summary-source: derived
+  /api/v2/domain/ssoconfigurations/metadata:
+    get:
+      tags:
+      - domainSSOConfig
+      operationId: getMetadata
+      responses:
+        default:
+          description: default response
+          content:
+            application/octet-stream: {}
+      summary: Get metadata
+      x-summary-source: derived
+  /api/v2/domain/{domainName}/ssoconfigurations/expiringcredentials:
+    get:
+      tags:
+      - domainSSOConfig
+      summary: Get SSO Configs with SAML certificates or OIDC secrets that are approaching…
+      description: 'Get SAML and OIDC SSO Configs with certificates that are approaching expiration for a given domain
+
+        Optional Query Parameters:
+
+        daysUntilExpired: threshold for expiring credentials. Defaults to 30
+
+        Permissions:
+
+        Must meet any of the following conditions: 1. Is an Apptio User
+
+        2. User can read the domain they belong to
+
+        3. Frontdoor environment validator
+
+        4. User can read the domain when they have any permission on a Domain Environment
+
+        5. MSP environment validator'
+      operationId: getSsoConfigurationExpiringCredsForDomain
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: daysUntilExpired
+        in: query
+        schema:
+          type: integer
+          format: int32
+          default: 30
+      responses:
+        default:
+          description: default response
+          content:
+            application/json: {}
+  /api/v2/domain/{domainName}/ssoconfigurations:
+    get:
+      tags:
+      - domainSSOConfig
+      operationId: getConfigForDomains
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            application/json: {}
+      summary: Get config for domains
+      x-summary-source: derived
+  /api/v2/domain/ssoconfigurations/metadata/{uniqueId}:
+    get:
+      tags:
+      - domainSSOConfig
+      operationId: getMetadata_1
+      parameters:
+      - name: uniqueId
+        in: path
+        required: true
+        schema:
+          maxLength: 16
+          minLength: 1
+          pattern: ^[a-zA-Z0-9]*$
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            application/octet-stream: {}
+      summary: Get metadata 1
+      x-summary-source: derived
+components:
+  schemas:
+    ApiKeyAccess:
+      type: object
+      properties:
+        environment:
+          type: string
+          format: uuid
+        apiKeyId:
+          type: string
+          format: uuid
+        apiKeyName:
+          type: string
+        user:
+          type: string
+        defaultRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        customRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        customer:
+          type: string
+        environmentName:
+          type: string
+    Role:
+      required:
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        external:
+          type: boolean
+        grantable_by:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        role_filtering:
+          type: string
+        roleAlwaysShown:
+          type: boolean
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        oauthSupportedScope:
+          type: string
+          enum:
+          - ROLE_ONLY
+          - ROLE_AND_SCOPE
+    OIDCDomainSSOConfigurations:
+      required:
+      - client_id
+      - client_secret
+      - forward_prompt
+      type: object
+      properties:
+        wellknown_endpoint:
+          type: string
+        client_id:
+          type: string
+        client_secret:
+          type: string
+        forward_prompt:
+          type: boolean
+        client_secret_expiration:
+          type: string
+          format: date-time
+        field_map:
+          type: object
+          additionalProperties:
+            type: string
+        pkce_support:
+          type: boolean
+    SAMLDomainSSOConfigurations:
+      required:
+      - field_map
+      - metadata
+      type: object
+      properties:
+        signing_cert_expiration:
+          type: string
+          format: date-time
+        signing_cert_subject:
+          type: string
+        encryption_cert_expiration:
+          type: string
+          format: date-time
+        encryption_cert_subject:
+          type: string
+        metadata:
+          type: string
+        field_map:
+          type: object
+          additionalProperties:
+            type: string
+        unique_id:
+          maxLength: 16
+          minLength: 0
+          type: string
+    CustomRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        environment:
+          type: string
+          format: uuid
+    DomainSSOConfigurations:
+      required:
+      - display_name
+      - domain_id
+      - id
+      - type
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        connection_name:
+          type: string
+        idp_initiated_url:
+          type: string
+        domain_id:
+          type: string
+          format: uuid
+        domain_name:
+          type: string
+        type:
+          type: string
+        force_login:
+          type: boolean
+        active:
+          type: boolean
+        idp_init:
+          type: boolean
+        sp_init:
+          type: boolean
+        enabled_email_domains:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        enabled_logins:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        allowed_groups:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        oidc_sso_configuration:
+          $ref: '#/components/schemas/OIDCDomainSSOConfigurations'
+        saml_sso_configuration:
+          $ref: '#/components/schemas/SAMLDomainSSOConfigurations'
+        username_suffix:
+          maxLength: 80
+          minLength: 0
+          pattern: ^@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$
+          type: string
+        autoprovision:
+          type: boolean
+        autoprovision_users:
+          type: boolean
+        role_prefix:
+          maxLength: 80
+          minLength: 0
+          type: string
+        space_character:
+          maxLength: 1
+          minLength: 0
+          type: string
+        role_mapping:
+          type: object
+          additionalProperties:
+            uniqueItems: true
+            type: array
+            items:
+              type: string
+        fallback_roles:
+          uniqueItems: true
+          type: array
+          items:
+            maxLength: 80
+            minLength: 0
+            type: string
+        persona_mapping:
+          type: object
+          additionalProperties:
+            type: string
+        fallback_persona:
+          maxLength: 80
+          minLength: 0
+          type: string
+        cert_expiry_date:
+          type: string
+          format: date-time
+        encryption_cert_expiration:
+          type: string
+          format: date-time
+        test_url:
+          type: string
+    Permission:
+      type: object
+      properties:
+        validBefore:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        validFrom:
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        external:
+          type: boolean
+        defaultRoleOnly:
+          type: boolean
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

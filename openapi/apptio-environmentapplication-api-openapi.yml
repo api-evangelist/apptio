@@ -1,0 +1,583 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Environmentapplication API
+  description: Operations for EnvironmentApplications
+tags:
+- name: environmentapplication
+  description: Operations for EnvironmentApplications
+paths:
+  /api/v2/applicationendpoints/environmentapplication/{envAppId}:
+    get:
+      tags:
+      - environmentapplication
+      summary: Gets all ApplicationEndpoints for an EnvironmentApplication
+      description: 'Gets a list of ApplicationEndpoints for the specified EnvironmentApplication.
+
+
+        URL Path Parameters:
+
+        envAppId: The ID of EnvironmentApplication
+
+
+        Returns:
+
+        List of ApplicationEndpoints found for the EnvironmentApplication
+
+
+        Permissions:
+
+        The logged in User must have permissions to READ this ApplicationEndpoint. A User can READ an ApplicationEndpoint if they have the a Role granted to them on the Environment that the ApplicationEndpoint belongs to or if they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ of application Endpoints the following sets of environments.
+
+        - manageEndpoint allows for READ on any internal non-production Environment
+
+        - manageEndpoint and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEndpoint and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEndpoint, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment'
+      operationId: getApplicationEndpoints_1
+      parameters:
+      - name: envAppId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Requested list of ApplicationEndpoint
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationEndpoint'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/environmentapplication:
+    put:
+      tags:
+      - environmentapplication
+      summary: Updates the Entitlement of an Application
+      description: 'Updates the Entitlement of an Application
+
+
+        JSON Parameters:
+
+        id: (Key) the ID of the Application
+
+        environment: (Key) the ID of the Environment
+
+
+        Returns:
+
+        Updated Environment Object
+
+
+        Constraints:
+
+        The Customer of the Environment must be entitled to the Application
+
+
+        Permissions:
+
+        To entitle an Application, the logged in User must have permissions to UPDATE this environment. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: updateApplicationEntitlements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationEntitlement'
+        required: true
+      responses:
+        '200':
+          description: Application entitled to Environment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Environment'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: Environment NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation. If you are trying to entitle an application, make sure the customer is entitled to that application first.
+    post:
+      tags:
+      - environmentapplication
+      summary: Entitles an Application to an Environment
+      description: 'Entitles an Application to an Environment
+
+
+        JSON Parameters:
+
+        id: (Key) the ID of the Application
+
+        environment: (Key) the ID of the Environment
+
+
+        Returns:
+
+        Updated Environment Object
+
+
+        Constraints:
+
+        The Customer of the Environment must be entitled to the Application
+
+
+        Permissions:
+
+        To entitle an Application, the logged in User must have permissions to UPDATE this environment. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: entitleApplication_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationEntitlement'
+        required: true
+      responses:
+        '200':
+          description: Application entitled to Environment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Environment'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: Environment NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation. If you are trying to entitle an application, make sure the customer is entitled to that application first.
+    delete:
+      tags:
+      - environmentapplication
+      summary: Removes an Application from an Environment
+      description: 'Removes an Application from an Environment
+
+
+        JSON Parameters:
+
+        id: (Key) the Application ID to un-entitle from the Environment
+
+        environment: (Key) the ID of the Environment
+
+
+        Returns:
+
+        Updated Environment Object
+
+
+        Permissions:
+
+        To unentitle an Application, the logged in User must have permissions to UPDATE this environment. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: unEntitleApplication_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationEntitlement'
+        required: true
+      responses:
+        '200':
+          description: Application entitlement to Environment removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Environment'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: Environment NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation. If you are trying to entitle an application, make sure the customer is entitled to that application first.
+  /api/v2/environmentapplication/settings:
+    put:
+      tags:
+      - environmentapplication
+      summary: Updates the settings of an entitled EnvironmentApplication
+      description: 'Updates the settings of an entitled EnvironmentApplication
+
+
+        JSON Parameters:
+
+        id: (Key) the ID of the Application
+
+        environment: (Key) the ID of the Environment
+
+        hideNoAccess: Boolean flag representing whether or not to hide this app in navigation from users without access
+
+
+        Returns:
+
+        Updated Environment Object
+
+
+        Constraints:
+
+        The Customer of the Environment must be entitled to the Application
+
+
+        Permissions:
+
+        To update an ApplicationEndpoint, the logged in User must have the ''manageEndpoint'' or ''manageFrontdoorSettings'' permission granted to them on the Environment.
+
+        Additionally, Frontdoor level permissions allow for UPDATE of application Endpoints the following sets of environments.
+
+        - manageEndpoint or manageFrontdoorSettings allows for UPDATE on any internal non-production Environment
+
+        - manageEndpoint or manageFrontdoorSettings and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEndpoint or manageFrontdoorSettings and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEndpoint or manageFrontdoorSettings, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: updateEnvironmentApplicationSettings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvironmentApplication'
+        required: true
+      responses:
+        '200':
+          description: Application entitled to Environment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Environment'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: Environment NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation. If you are trying to entitle an application, make sure the customer is entitled to that application first.
+components:
+  schemas:
+    Role:
+      required:
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        external:
+          type: boolean
+        grantable_by:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        role_filtering:
+          type: string
+        roleAlwaysShown:
+          type: boolean
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        oauthSupportedScope:
+          type: string
+          enum:
+          - ROLE_ONLY
+          - ROLE_AND_SCOPE
+    ApplicationEndpointGroup:
+      required:
+      - environmentId
+      - id
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        environmentId:
+          type: string
+          format: uuid
+    EnvironmentApplication:
+      type: object
+      properties:
+        internalName:
+          type: string
+        applicationEntitlementStatus:
+          type: string
+        id:
+          type: string
+          format: uuid
+        applicationId:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        hidden:
+          type: boolean
+        applicationType:
+          type: string
+        applicationEndpoints:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationEndpoint'
+        endpointGroup:
+          $ref: '#/components/schemas/ApplicationEndpointGroup'
+        entitlement_status:
+          type: string
+        provisioningMetadata:
+          type: object
+          additionalProperties:
+            type: string
+        hideNoAccess:
+          type: boolean
+        softDeleteDate:
+          type: string
+          format: date-time
+        features:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Feature'
+    CustomRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        environment:
+          type: string
+          format: uuid
+    Environment:
+      type: object
+      properties:
+        updatedBy:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        applications:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/EnvironmentApplication'
+        customRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        customer:
+          type: string
+        createdBy:
+          type: string
+        external:
+          type: boolean
+        production:
+          type: boolean
+        ignoreDomainDefaultRole:
+          type: boolean
+        endpointGroups:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationEndpointGroup'
+        environment_category:
+          type: string
+        category:
+          type: string
+        supportedLangs:
+          uniqueItems: true
+          type: array
+          readOnly: true
+          items:
+            type: string
+        lastAccessed:
+          type: string
+          format: date-time
+        oauthEnabled:
+          type: boolean
+        preventAuthorizedAccess:
+          type: boolean
+    Feature:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    ApplicationEndpoint:
+      type: object
+      properties:
+        visibleDefaultRoles:
+          uniqueItems: true
+          type: array
+          writeOnly: true
+          items:
+            $ref: '#/components/schemas/Role'
+        visibleCustomRoles:
+          uniqueItems: true
+          type: array
+          writeOnly: true
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        environment_application_id:
+          type: string
+          format: uuid
+        environment_id:
+          type: string
+          format: uuid
+        application_id:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
+          format: int32
+        visibleRoles:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        hiddenFromNav:
+          type: boolean
+        endpointGroup:
+          $ref: '#/components/schemas/ApplicationEndpointGroup'
+    ApplicationEntitlement:
+      required:
+      - id
+      type: object
+      properties:
+        status:
+          type: string
+        id:
+          type: string
+          format: uuid
+        environment:
+          type: string
+          format: uuid
+        entitlement_status:
+          type: string
+        hidden:
+          type: boolean
+        provisioningMetadata:
+          type: object
+          additionalProperties:
+            type: string
+        features:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Feature'
+    Permission:
+      type: object
+      properties:
+        validBefore:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        validFrom:
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        external:
+          type: boolean
+        defaultRoleOnly:
+          type: boolean
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

@@ -1,0 +1,319 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Applicationtype API
+  description: Operations for ApplicationTypes
+tags:
+- name: applicationtype
+  description: Operations for ApplicationTypes
+paths:
+  /api/v2/applicationtypes:
+    get:
+      tags:
+      - applicationtype
+      summary: Get all ApplicationTypes
+      description: 'Gets a list of ApplicationTypes visible to the logged in User.
+
+
+        Returns:
+
+        List of ApplicationTypes visible to logged in User.
+
+
+        Optional Query Parameters:
+
+        shallow: Do a shallow get of all application types. Does not return permissions, roles, features or SSO Groups.
+
+        Permissions:
+
+        No permissions are needed to READ ApplicationTypes. If the logged in User is internal, all ApplicationTypes can be READ. Otherwise, only external ApplicationTypes can be READ.'
+      operationId: getApplicationTypes_1
+      parameters:
+      - name: shallow
+        in: query
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: List all visible ApplicationTypes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationType'
+  /api/v2/export/applicationtype/{id}:
+    get:
+      tags:
+      - applicationtype
+      summary: Gets json file export of ApplicationType by Name
+      description: 'Gets json file export of ApplicationType with the specified name.
+
+
+        URL Path Parameters:
+
+        name: Name of the ApplicationType to retrieve
+
+
+        Returns:
+
+        JSON file with ApplicationType object found
+
+
+        Permissions:
+
+        Caller must be an Apptian'
+      operationId: exportApplicationType
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Requested ApplicationType
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApplicationType'
+        '404':
+          description: Requested ApplicationType NOT found
+  /api/v2/applicationtype/tilegroups:
+    get:
+      tags:
+      - applicationtype
+      summary: Get Application Type Tile Groups
+      description: Gets a mapping of application tile group enum to their display names and optional superscript.
+      operationId: getApplicationTypeTileGroups
+      responses:
+        '200':
+          description: Requested ApplicationType
+  /api/v2/import/applicationtype:
+    put:
+      tags:
+      - applicationtype
+      summary: Import ApplicationType
+      description: 'Import ApplicationType. Creates or updates permissions, features, and application type if needed.
+
+        This is meant to be used with the output from the exportApplicationType endpoint, not the getApplicationType endpoint.
+
+        Any permissions or features that were previously associated with the application
+
+        type but are excluded from this import will be unassociated from the app type being imported. Other app type associations will persist and the permission/feature will not be deleted.
+
+
+        Returns:
+
+        The imported application type
+
+
+        Permissions:
+
+        To create a ApplicationType, the logged in User must have Frontdoor level permissions.
+
+        - manageApplicationType allows for CREATE of any ApplicationType'
+      operationId: importApplicationType
+      parameters:
+      - name: dryRun
+        in: query
+        schema:
+          type: string
+          default: 'FALSE'
+          enum:
+          - 'FALSE'
+          - 'TRUE'
+      - name: prune
+        in: query
+        description: When prune option is "true", any permissions/features that were not included in the import are removed. Additionally, permissions/features with no other app types will be cascade deleted
+        schema:
+          type: boolean
+          default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationType'
+        required: true
+      responses:
+        '200':
+          description: Requested ApplicationType
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationType'
+        '404':
+          description: Requested ApplicationType NOT found
+  /api/v2/synchronize/applicationtype:
+    put:
+      tags:
+      - applicationtype
+      summary: Synchronize ApplicationType
+      description: 'Synchronize ApplicationType. Calls api/v2/import/applicationtype on each configured Frontdoor instance.
+
+        This is meant to be used with the output from the exportApplicationType endpoint, not the getApplicationType endpoint.
+
+        Returns:
+
+        The api response from each Frontdoor instance
+
+
+        Permissions:
+
+        To create a ApplicationType, the logged in User must have Frontdoor level permissions.
+
+        - manageApplicationType allows for CREATE of any ApplicationType'
+      operationId: synchronizeApplicationType
+      parameters:
+      - name: dryRun
+        in: query
+        schema:
+          type: string
+          default: 'FALSE'
+          enum:
+          - 'FALSE'
+          - 'TRUE'
+      - name: prune
+        in: query
+        schema:
+          type: boolean
+          default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationType'
+        required: true
+      responses:
+        '200':
+          description: Requested ApplicationType
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationType'
+        '404':
+          description: Requested ApplicationType NOT found
+components:
+  schemas:
+    Feature:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    ApplicationType:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        features:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Feature'
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        external:
+          type: boolean
+        sequence:
+          type: integer
+          format: int32
+        externalName:
+          type: string
+        jiraUrl:
+          type: string
+        ssoGroups:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        roles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        tileGroup:
+          type: string
+    Role:
+      required:
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        external:
+          type: boolean
+        grantable_by:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        role_filtering:
+          type: string
+        roleAlwaysShown:
+          type: boolean
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        oauthSupportedScope:
+          type: string
+          enum:
+          - ROLE_ONLY
+          - ROLE_AND_SCOPE
+    Permission:
+      type: object
+      properties:
+        validBefore:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        validFrom:
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        external:
+          type: boolean
+        defaultRoleOnly:
+          type: boolean
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

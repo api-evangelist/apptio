@@ -1,0 +1,1147 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio User API
+  description: Operations for Users
+tags:
+- name: User
+  description: Operations for Users
+paths:
+  /api/v2/getuser:
+    post:
+      tags:
+      - User
+      summary: Get the User with specified login or ID
+      description: 'Gets the User with the specified login or ID.
+
+
+        JSON Parameter:
+
+        search_string: login or ID of the user to return
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of the authentication Domain of the User to find. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: getUserByLoginOrID
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserSearch'
+        required: true
+      responses:
+        '200':
+          description: Requested User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: Requested User NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/user/{loginOrId}/scim-mapping:
+    get:
+      tags:
+      - User
+      summary: Gets the SCIM mapping info for the given user
+      description: 'Returns the external ID and email type from the SCIM mapping for the specified user.
+
+        Null fields are omitted from the response. If neither field was set, the response body will be empty JSON.
+
+
+        Returns:
+
+        SCIM mapping info including externalId and emailType (when present).
+
+
+        Permissions:
+
+        Logged in User must have READ permission on the target user.'
+      operationId: getScimMapping
+      parameters:
+      - name: loginOrId
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      responses:
+        '200':
+          description: SCIM mapping for the requested user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimMappingInfo'
+        '404':
+          description: Requested User or SCIM mapping NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/summaryusers/search:
+    get:
+      tags:
+      - User
+      summary: Gets a list of SummaryUsers in the given Authentication Domain sorted by login
+      description: 'Gets a list of SummaryUsers (max 100) in the Authentication Domain sorted by login.
+
+
+        Returns:
+
+        List of SummaryUsers (max 100) sorted by login.
+
+
+        Optional Query Parameters:
+
+        hideInactive: Boolean flag to toggle filtering of inactive users from the results. Defaults to false
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', ''full_name'', ''active'', ''last_login'', ''last_user_or_api_key_login'', ''account_type'', ''domain'', ''id'', ''created_by'', and ''created_on''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of this authentication Domain. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: getSummaryUserByDomain_1
+      parameters:
+      - name: domainName
+        in: query
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: hideInactive
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: accountType
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      responses:
+        '200':
+          description: Requested SummaryUser for Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryUser'
+        '404':
+          description: Requested Domain NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    post:
+      tags:
+      - User
+      summary: Search the given Authentication Domain for SummaryUsers with a login or full…
+      description: 'Gets a list of SummaryUsers (max 100) in the Authentication Domain specified that have logins or full names matching the search string.
+
+
+        Returns:
+
+        List of SummaryUsers (max 100) with logins or full names matching the search string.
+
+
+        JSON Parameter:
+
+        search_string: login or ID of the user to return
+
+
+        Optional Query Parameters:
+
+        hideInactive: Boolean flag to toggle filtering of inactive users from the results. Defaults to false
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', ''full_name'', ''active'', ''last_login'', ''last_user_or_api_key_login'', ''account_type'', ''domain'', ''id'', ''created_by'', and ''created_on''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of this authentication Domain. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: searchSummaryUserByDomainViaPost
+      parameters:
+      - name: domainName
+        in: query
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: accessLevelFilter
+        in: query
+        schema:
+          type: string
+          default: READ_DEPENDENTS
+      - name: hideInactive
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: accountType
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserSearch'
+        required: true
+      responses:
+        '200':
+          description: Requested SummaryUser for Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryUser'
+        '404':
+          description: Requested Domain NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/user/{loginOrId}/entitlements:
+    get:
+      tags:
+      - User
+      summary: Gets a list of AccessHub entitlements for the given user
+      description: 'Gets User data for the specified login or ID, including a list of AccessHub entitlements. An AccessHub entitlement is denoted by an entitlementType and entitlementValue.
+
+
+        Returns:
+
+        Frontdoor User with a list of its AccessHub entitlements. If no User exists for the login but entitlements still exist for it (e.g. the User was deleted), a User containing only the login and entitlements is returned.
+
+
+        Permissions:
+
+        Logged in user must have the following Frontdoor level permissions:manageUserEntitlements allows for READ_USER_ENTITLEMENTS on any user.'
+      operationId: getUserEntitlements
+      parameters:
+      - name: loginOrId
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 0
+          type: string
+      responses:
+        '200':
+          description: Requested entitlements for user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryUser'
+        '404':
+          description: Requested User NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/user/{loginOrId}/groups:
+    get:
+      tags:
+      - User
+      summary: Gets the SSO and SCIM groups for the given user
+      description: 'Returns all SSO and SCIM groups for the specified user.
+
+        If the user has no groups, an empty groups result will be returned.
+
+        Duplicate group names can exist as long as the source (SSO/SCIM) is different.
+
+
+        Returns:
+
+        A list of groups, including name and source.
+
+
+        Permissions:
+
+        Logged in User must have READ permission on the target user.'
+      operationId: getUserGroups
+      parameters:
+      - name: loginOrId
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      responses:
+        '200':
+          description: Groups for the requested user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserGroups'
+        '404':
+          description: Requested User NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/users/search:
+    get:
+      tags:
+      - User
+      summary: Gets a list of Users in the given Authentication Domain sorted by login
+      description: 'Gets a list of Users (max 100) in the Authentication Domain sorted by login
+
+
+        Returns:
+
+        List of Users (max 100) in the given Authentication Domain sorted by login
+
+
+        Optional Query Parameters:
+
+        hideInactive: Boolean flag to toggle filtering of inactive users from the results. Defaults to false
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', ''full_name'', ''active'', ''last_login'', ''last_user_or_api_key_login'', ''account_type'', ''domain'', ''id'', ''created_by'', and ''created_on''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+        ssoGroups: Comma separated list of SSO group names to filter users by. Only users belonging to at least one of the specified SSO groups will be returned. Maximum of 1 group(s) allowed.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of this authentication Domain. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: searchByDomain_2
+      parameters:
+      - name: domainName
+        in: query
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: hideInactive
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      - name: ssoGroups
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      responses:
+        '200':
+          description: Requested Users for Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Requested Domain NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/users/search/{searchString}:
+    get:
+      tags:
+      - User
+      summary: Search the given Authentication Domain for Users with a login or full name…
+      description: 'Gets a list of Users (max 100) in the Authentication Domain specified that have logins or full names matching the search string.
+
+
+        Returns:
+
+        List of Users (max 100) with logins or full names matching the search string
+
+
+        URL Path Parameters:
+
+        searchString: String to search for in logins and full names
+
+
+        Optional Query Parameters:
+
+        hideInactive: Boolean flag to toggle filtering of inactive users from the results. Defaults to false
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', ''full_name'', ''active'', ''last_login'', ''last_user_or_api_key_login'', ''account_type'', ''domain'', ''id'', ''created_by'', and ''created_on''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of this authentication Domain. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: searchByDomain_3
+      parameters:
+      - name: domainName
+        in: query
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: searchString
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 0
+          type: string
+      - name: hideInactive
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      responses:
+        '200':
+          description: Requested Users for Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Requested Domain NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/summaryusers/search/{searchString}:
+    get:
+      tags:
+      - User
+      summary: Search the given Authentication Domain for SummaryUsers with a login or full…
+      description: 'Gets a list of SummaryUsers (max 100) in the Authentication Domain specified that have logins or full names matching the search string.
+
+
+        Returns:
+
+        List of SummaryUsers (max 100) with logins or full names matching the search string.
+
+
+        URL Path Parameters:
+
+        searchString: String to search for in logins and full names
+
+
+        Optional Query Parameters:
+
+        hideInactive: Boolean flag to toggle filtering of inactive users from the results. Defaults to false
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', ''full_name'', ''active'', ''last_login'', ''last_user_or_api_key_login'', ''account_type'', ''domain'', ''id'', ''created_by'', and ''created_on''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of this authentication Domain. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: searchSummaryUserByDomain_2
+      parameters:
+      - name: domainName
+        in: query
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: searchString
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 0
+          type: string
+      - name: hideInactive
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: accountType
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      responses:
+        '200':
+          description: Requested SummaryUser for Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryUser'
+        '404':
+          description: Requested Domain NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/user/entitlements:
+    put:
+      tags:
+      - User
+      summary: Updates AccessHub entitlements for the given user
+      description: 'Updates a user''s AccessHub entitlements.
+
+        The User object must contain either the login or the UUID of the User to update
+
+
+        JSON Parameters:
+
+        login: (Key 1) Login of the User to update
+
+        id: (Key 2) UUID of the User to update
+
+        userEntitlements: JSON array of User Entitlement objects to set for the user. A User Entitlement must include entitlementType (String) and entitlementValue (String).
+
+
+        Entitlements can only be added to Users in the apptio domain. Entitlements can be removed from Users in any domain, and from logins with no User (e.g. deleted Users) as long as entitlements still exist for that login.
+
+
+        Returns:
+
+        Frontdoor User with a list of its AccessHub entitlements.
+
+
+        Permissions:
+
+        Logged in user must have the following Frontdoor level permissions:manageUserEntitlements allows for UPDATE_USER_ENTITLEMENTS on any user.'
+      operationId: updateUserEntitlements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      responses:
+        '200':
+          description: Requested entitlements for user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryUser'
+        '404':
+          description: Requested User NOT found, or entitlements were being added to a login with no User
+        '403':
+          description: You don't have the required permissions to perform this operation, or entitlements were being added to a User outside the apptio domain.
+components:
+  schemas:
+    ScimMappingInfo:
+      type: object
+      properties:
+        externalId:
+          type: string
+        emailType:
+          type: string
+    ApplicationEndpointGroup:
+      required:
+      - environmentId
+      - id
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        environmentId:
+          type: string
+          format: uuid
+    UserGroup:
+      type: object
+      properties:
+        name:
+          type: string
+        source:
+          type: string
+    SummaryUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        login:
+          type: string
+        domain:
+          type: string
+        active:
+          type: boolean
+        full:
+          type: string
+        short:
+          type: string
+        email:
+          type: string
+        locale:
+          type: string
+        failedLoginCount:
+          type: integer
+          format: int32
+        lastSuccessfulLogin:
+          type: string
+          format: date-time
+        lastLoginOrApiKeyLogin:
+          type: string
+          format: date-time
+        accountStatus:
+          type: string
+        environments:
+          type: array
+          items:
+            $ref: '#/components/schemas/SummaryEnvironment'
+        accountType:
+          type: string
+        createdBy:
+          type: string
+        createdOn:
+          type: string
+          format: date-time
+        lastSuccessfulLoginEpoch:
+          type: integer
+          format: int64
+    EnvironmentApplication:
+      type: object
+      properties:
+        internalName:
+          type: string
+        applicationEntitlementStatus:
+          type: string
+        id:
+          type: string
+          format: uuid
+        applicationId:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        hidden:
+          type: boolean
+        applicationType:
+          type: string
+        applicationEndpoints:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationEndpoint'
+        endpointGroup:
+          $ref: '#/components/schemas/ApplicationEndpointGroup'
+        entitlement_status:
+          type: string
+        provisioningMetadata:
+          type: object
+          additionalProperties:
+            type: string
+        hideNoAccess:
+          type: boolean
+        softDeleteDate:
+          type: string
+          format: date-time
+        features:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Feature'
+    StringListParam:
+      type: object
+    Role:
+      required:
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        external:
+          type: boolean
+        grantable_by:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        role_filtering:
+          type: string
+        roleAlwaysShown:
+          type: boolean
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        oauthSupportedScope:
+          type: string
+          enum:
+          - ROLE_ONLY
+          - ROLE_AND_SCOPE
+    Permission:
+      type: object
+      properties:
+        validBefore:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        validFrom:
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        external:
+          type: boolean
+        defaultRoleOnly:
+          type: boolean
+    UserSearch:
+      required:
+      - search_string
+      type: object
+      properties:
+        search_string:
+          type: string
+    User:
+      required:
+      - domain
+      - email
+      - login
+      type: object
+      properties:
+        accountTypeEnum:
+          type: string
+          writeOnly: true
+          enum:
+          - SERVICE
+          - STANDARD
+          - LOCAL
+          - OAUTH_CLIENT
+          - UNKNOWN
+        id:
+          type: string
+          format: uuid
+        login:
+          maxLength: 80
+          minLength: 1
+          type: string
+        active:
+          type: boolean
+        full:
+          type: string
+        email:
+          type: string
+        persona:
+          type: string
+        forcePwdChange:
+          type: boolean
+        domain:
+          type: string
+        failedLoginCount:
+          type: integer
+          format: int32
+        lastSuccessfulLogin:
+          type: string
+          format: date-time
+        lastPasswordChange:
+          type: string
+          format: date-time
+        lastFailedLogin:
+          type: string
+          format: date-time
+        lastLoginOrApiKeyLogin:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        createdOn:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+        accountType:
+          type: string
+        external:
+          type: boolean
+        lockedUntil:
+          type: string
+          format: date-time
+        accountStatus:
+          type: string
+        ssoGroups:
+          type: array
+          items:
+            type: string
+        userEntitlements:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserEntitlement'
+    CustomRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        environment:
+          type: string
+          format: uuid
+    SummaryEnvironment:
+      type: object
+      properties:
+        customer:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        environmentCategory:
+          type: string
+        lastAccessedDate:
+          type: string
+          format: date-time
+        external:
+          type: boolean
+        production:
+          type: boolean
+        createdBy:
+          type: string
+        updatedBy:
+          type: string
+        applications:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedObject'
+        environment_applications:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/EnvironmentApplication'
+        supportedLangs:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        honorSsoRoles:
+          type: boolean
+        createdDate:
+          type: string
+          format: date-time
+    UserGroups:
+      type: object
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserGroup'
+    Feature:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    ApplicationEndpoint:
+      type: object
+      properties:
+        visibleDefaultRoles:
+          uniqueItems: true
+          type: array
+          writeOnly: true
+          items:
+            $ref: '#/components/schemas/Role'
+        visibleCustomRoles:
+          uniqueItems: true
+          type: array
+          writeOnly: true
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        environment_application_id:
+          type: string
+          format: uuid
+        environment_id:
+          type: string
+          format: uuid
+        application_id:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
+          format: int32
+        visibleRoles:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        hiddenFromNav:
+          type: boolean
+        endpointGroup:
+          $ref: '#/components/schemas/ApplicationEndpointGroup'
+    UserEntitlement:
+      required:
+      - entitlementType
+      - entitlementValue
+      type: object
+      properties:
+        login:
+          type: string
+        entitlementType:
+          type: string
+        entitlementValue:
+          type: string
+    NamedObject:
+      type: object
+      properties:
+        name:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

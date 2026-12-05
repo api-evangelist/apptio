@@ -1,0 +1,31 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Unabletoroute API
+tags:
+- name: Unabletoroute
+paths:
+  /unabletoroute:
+    get:
+      operationId: unableToRoute
+      parameters:
+      - name: domain
+        in: query
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+      tags:
+      - Unabletoroute
+      summary: Unable to route
+      x-summary-source: derived
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

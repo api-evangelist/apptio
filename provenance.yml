@@ -35,6 +35,15 @@ artifacts:
   collections/apptio-reports-api.postman_collection.json:
     method: derived
     evidence: openapi/apptio-reports-api
+  conformance/apptio-conformance.yml:
+    method: derived
+    evidence: declared in the artifact
+  data-model/apptio-data-model.yml:
+    method: derived
+    evidence: declared in the artifact
+  errors/apptio-problem-types.yml:
+    method: derived
+    evidence: declared in the artifact
   examples/cost-allocation-example.json:
     method: unknown
     evidence: no authorship recorded
@@ -56,19 +65,43 @@ artifacts:
   heartbeat/2026-11-20.yml:
     method: unknown
     evidence: no authorship recorded
+  heartbeat/2026-11-27.yml:
+    method: unknown
+    evidence: no authorship recorded
+  hosts/apptio-hosts.yml:
+    method: derived
+    evidence: declared in the artifact
   integrations/_index.yml:
     method: generated
     evidence: carries an API Evangelist house phrase
   integrations/apptio-integration-edges.yml:
-    method: unknown
-    evidence: no authorship recorded
+    method: searched
+    evidence: declared in the artifact
   json-ld/apptio-context.jsonld:
     method: unknown
     evidence: no authorship recorded
   json-schema/apptio-budget-schema.json:
     method: unknown
     evidence: no authorship recorded
+  json-schema/apptio-customer-schema.json:
+    method: unknown
+    evidence: no authorship recorded
+  json-schema/apptio-domain-schema.json:
+    method: unknown
+    evidence: no authorship recorded
+  json-schema/apptio-domain-ssoconfigurations-schema.json:
+    method: unknown
+    evidence: no authorship recorded
+  json-schema/apptio-login-state-schema.json:
+    method: unknown
+    evidence: no authorship recorded
+  json-schema/apptio-persona-dto-schema.json:
+    method: unknown
+    evidence: no authorship recorded
   json-schema/apptio-report-schema.json:
+    method: unknown
+    evidence: no authorship recorded
+  json-schema/apptio-response-schema.json:
     method: unknown
     evidence: no authorship recorded
   json-schema/cost-allocation-schema.json:
@@ -80,7 +113,7 @@ artifacts:
   kin/checks-2026-10-23T222754.yml:
     method: generated
     evidence: Kin Score snapshot written by score.rb
-  kin/checks-2026-11-13T214628.yml:
+  kin/checks-2026-11-28T064118.yml:
     method: generated
     evidence: Kin Score snapshot written by score.rb
   kin/score-2026-09-23T000603.yml:
@@ -155,19 +188,243 @@ artifacts:
   kin/score-2026-11-13T214628.yml:
     method: generated
     evidence: Kin Score snapshot written by score.rb
+  kin/score-2026-11-21T055149.yml:
+    method: generated
+    evidence: Kin Score snapshot written by score.rb
+  kin/score-2026-11-28T064118.yml:
+    method: generated
+    evidence: Kin Score snapshot written by score.rb
+  mcp/apptio-mcp.yml:
+    method: derived
+    evidence: declared in the artifact
+  openapi/_original/apptio-frontdoor-openapi.json:
+    method: harvested
+    evidence: the same operations as https://frontdoor-au.apptio.com/openapi.json (sha256 9a6c78467433,
+      fetched 2026-11-25T23:05:46+00:00)
+  openapi/_original/apptio-frontdoor-openapi.provenance.txt:
+    method: harvested
+    evidence: found in openapi/_original/; the fetch URL and bytes were not recorded, so byte-identity
+      to the provider's source is unverified
   openapi/_original/apptio-openapi.yaml:
     method: harvested
     evidence: found in openapi/_original/; the fetch URL and bytes were not recorded, so byte-identity
       to the provider's source is unverified
+  openapi/apptio-about-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-api-key-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-apikey-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-application-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-application-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-applicationendpointgroup-v2-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-applicationtype-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-applicationtype-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-apptio-authorized-access-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-apptioiplist-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-audit-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-audit-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-audit-v3-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-authentication-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
   openapi/apptio-budgets-api-openapi.yml:
     method: derived
     evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
   openapi/apptio-cost-allocations-api-openapi.yml:
     method: derived
     evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-cross-region-query-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-customer-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-customer-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-customrole-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-customrole-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-deployments-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-deployments-v1-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-domain-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-domain-branding-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-domain-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-domainscimconfig-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-domainssoconfig-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-environment-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-environment-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-environmentapikey-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-environmentapikey-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-environmentapplication-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-environmentapplication-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-environmentuser-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-environmentuser-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-error-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-health-check-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-heartbeat-txt-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-home-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-limitedadmin-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-management-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-oauth-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-oauthmetadata-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-permission-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-permission-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-persona-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-preferences-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-profile-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
   openapi/apptio-reports-api-openapi.yml:
     method: derived
     evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-robots-txt-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-role-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-role-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-scim-bulk-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-scim-discovery-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-scim-groups-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-scim-me-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-scim-users-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-service-access-key-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-service-access-key-pair-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-service-account-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-service-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-service-identity-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-service-v2-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-timeout-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-trusted-issuer-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-unabletoroute-api-openapi.yml:
+    method: harvested
+    evidence: declared in the artifact
+  openapi/apptio-user-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-user-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-versioncompatibility-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  openapi/apptio-versioncompatibility-v1-api-openapi.yml:
+    method: derived
+    evidence: paths are a subset of openapi/_original/ (split from the harvested spec)
+  patterns/apptio-patterns.yml:
+    method: derived
+    evidence: declared in the artifact
   plans/apptio-plans-pricing.yml:
     method: generated
     evidence: declared in the artifact
@@ -177,12 +434,54 @@ artifacts:
   rules/apptio-jsonschema-spectral-rules.yml:
     method: generated
     evidence: declared in the artifact
+  rules/apptio-rules.yml:
+    method: generated
+    evidence: declared in the artifact
   rules/apptio-spectral-rules.yml:
     method: generated
     evidence: declared in the artifact
   security/apptio-domain-security.yml:
     method: unknown
     evidence: no authorship recorded
+  skills/_index.yml:
+    method: generated
+    evidence: declared in the artifact
+  skills/apptio-audit-environment-access.md:
+    method: generated
+    evidence: declared in the artifact
+  skills/apptio-manage-api-keys.md:
+    method: generated
+    evidence: declared in the artifact
+  vendors/apptio-vendors.yml:
+    method: unknown
+    evidence: no authorship recorded
   vocabulary/apptio-vocabulary.yaml:
+    method: unknown
+    evidence: no authorship recorded
+  vocabulary/apptio-vocabulary.yml:
+    method: derived
+    evidence: declared in the artifact
+  well-known/apptio-agent-docs.yml:
+    method: unknown
+    evidence: no authorship recorded
+  well-known/apptio-frontdoor-au-oauth-authorization-server.json:
+    method: unknown
+    evidence: no authorship recorded
+  well-known/apptio-frontdoor-au-oauth-protected-resource.json:
+    method: unknown
+    evidence: no authorship recorded
+  well-known/apptio-frontdoor-eu-oauth-authorization-server.json:
+    method: unknown
+    evidence: no authorship recorded
+  well-known/apptio-frontdoor-eu-oauth-protected-resource.json:
+    method: unknown
+    evidence: no authorship recorded
+  well-known/apptio-frontdoor-oauth-authorization-server.json:
+    method: unknown
+    evidence: no authorship recorded
+  well-known/apptio-frontdoor-oauth-protected-resource.json:
+    method: unknown
+    evidence: no authorship recorded
+  well-known/apptio-well-known.yml:
     method: unknown
     evidence: no authorship recorded

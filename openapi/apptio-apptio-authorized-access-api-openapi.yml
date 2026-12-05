@@ -1,0 +1,611 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Authorized Access API
+  description: Operations for Apptio Authorized Access Management
+tags:
+- name: Apptio Authorized Access
+  description: Operations for Apptio Authorized Access Management
+paths:
+  /api/v2/aaa/access/environments/{environmentId}/request:
+    post:
+      tags:
+      - Apptio Authorized Access
+      summary: Grants access to a Customer's Environment
+      description: 'Grants access to a Customer Environment
+
+        If the access is managed in Frontdoor then this API will request to break-glass in to the specified environment.
+
+
+        URL Path Parameters:
+
+        environmentId: UUID of the Environment
+
+
+        Permissions:
+
+        To request access for one''s self, the caller must be a member of one of the default SSO Groups
+
+        A user cannot request access on behalf of another
+
+        Access Length:
+
+        accessLength is the number of days of access being requested and defaults to 1 day. In commercial, 2 to 14 days may be requested as long as accessJustification.additionalJustification is supplied. Gov is limited to 1 day. Access cannot be extended once granted.
+
+
+        Justification:
+
+        The valid teams and the reasons allowed for each team are returned by GET /api/v2/aaa/justifications. Depending on the team and reason selected, a ticket number or a case number may be required on accessJustification'
+      operationId: breakGlass
+      parameters:
+      - name: environmentId
+        in: path
+        description: UUID of the Environment
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Referer
+        in: header
+        schema:
+          type: string
+          default: ''
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BreakGlassRequest'
+            examples:
+              breakGlassRequest:
+                description: breakGlassRequest
+                value:
+                  login: user@example.com
+                  accessLength: 1
+                  accessJustification:
+                    team:
+                      name: CUSTOMER_SUCCESS
+                      displayName: Customer Success
+                    reason:
+                      name: SUPPORT_CASE
+                      displayName: Support Case
+                    caseNumber: CASE-123
+                    details: Investigating a reported issue
+      responses:
+        '200':
+          description: Request to break glass completed successfully
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/aaa/justifications:
+    get:
+      tags:
+      - Apptio Authorized Access
+      summary: Gets the available authorization justification options
+      description: Gets all available teams and their associated valid justification reasons for requesting Authorized Access. Returns a map where each team is paired with its set of allowed reasons.
+      operationId: getAuthorizationJustificationOptions
+      responses:
+        '200':
+          description: Authorization justification options
+          content:
+            application/json:
+              schema:
+                type: string
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/aaa/defaultSSOGroups/{login}:
+    get:
+      tags:
+      - Apptio Authorized Access
+      summary: Gets the user's SSO groups that allow for Authorized Access
+      description: 'Gets all SSO groups that enable the user to request Authorized Access to customer environments
+
+
+        Path Parameters:
+
+        login: Login of a user. Filters the SSO groups to only groups that the user is a member of and otherwise also meets the requirement of enabling users to request Authorized Access to customer environments'
+      operationId: getAuthorizedAccessSSOGroupsForUser
+      parameters:
+      - name: login
+        in: path
+        description: login of the User
+        required: true
+        schema:
+          type: string
+      - name: includeCustomGroups
+        in: query
+        description: if specified, add groups that are required for auth access to specific customers
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: Authorized Access SSO Groups
+          content:
+            application/json:
+              schema:
+                type: string
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: User not found
+  /api/v2/aaa/breakglassaccess:
+    get:
+      tags:
+      - Apptio Authorized Access
+      summary: Gets a pageResult of BreakGlassAccess
+      description: 'Gets a pageResult of BreakGlassAccess which includes all the environments where the logged-in-user user has broken glass and the environments where the user has the ability to request authorized accessif includeDefaultAccess is set to true
+
+
+        The breakGlassAccessView query parameter is deprecated and ignored. The endpoint always returns the logged-in-user''s own break glass access. The parameter is still accepted for backwards compatibility but has no effect on the result.
+
+        The sortBy query parameter is a comma separated list of sort parameters. Acceptable values are ''CUSTOMER_NAME'', ''ENVIRONMENT_NAME'', ''EXPIRY_DATE'' and LOGIN. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''CUSTOMER_NAME''.'
+      operationId: getBreakGlassAccess
+      parameters:
+      - name: applicationId
+        in: query
+        description: UUID of the Application
+        schema:
+          type: string
+          format: uuid
+      - name: appTypes
+        in: query
+        description: String Name of the Application Type
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: environmentId
+        in: query
+        description: UUID of the Environment
+        schema:
+          type: string
+          format: uuid
+      - name: customerName
+        in: query
+        description: Name of the Customer
+        schema:
+          type: string
+      - name: login
+        in: query
+        description: login of the User
+        schema:
+          maxLength: 2147483647
+          minLength: 3
+          type: string
+      - name: includeDefaultAccess
+        in: query
+        description: Include access due to being in a default SSO group
+        schema:
+          type: boolean
+          default: false
+      - name: includeInternalAccess
+        in: query
+        description: Include access on internal environments
+        schema:
+          type: boolean
+          default: false
+      - name: sortBy
+        in: query
+        description: Comma separated list of sort parameters
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      - name: start
+        in: query
+        description: Starting index of the results
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        description: Number of results per page
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: BreakGlassAccess
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BreakGlassAccess'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/aaa/defaultSSOGroups:
+    get:
+      tags:
+      - Apptio Authorized Access
+      summary: Gets the SSO groups that allow for Authorized Access
+      description: Gets all SSO groups that enable users to request Authorized Access to customer environments
+      operationId: getDefaultAuthorizedAccessSSOGroups
+      parameters:
+      - name: includeCustomGroups
+        in: query
+        description: if specified, add groups that are required for auth access to specific customers
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: Authorized Access SSO Groups
+          content:
+            application/json:
+              schema:
+                type: string
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/aaa/friendlyNameSSOGroups:
+    get:
+      tags:
+      - Apptio Authorized Access
+      summary: Gets the SSO groups used for Authorized Access that have different display…
+      description: Gets all SSO groups that enable users to request Authorized Access to customer environments that have names that need to be displayed differently than they are returned from the IDP (for clarity)
+      operationId: getFriendlyNameSsoGroups
+      responses:
+        '200':
+          description: Authorized Access SSO Group Friendly Names
+          content:
+            application/json:
+              schema:
+                type: string
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/aaa/access/environments/{environmentId}/revoke:
+    post:
+      tags:
+      - Apptio Authorized Access
+      summary: Revokes access to a Customer's environment
+      description: 'Revokes access to a Customer''s environment
+
+        If the access is managed in Frontdoor then this API will revoke AAA Granted roles in the Environment.
+
+
+        URL Path Parameters:
+
+        environmentId: UUID of the Environment
+
+
+        Permissions:
+
+        In order to revoke access for another User the caller must be the CS Owner of the Customer or the DART Service Account (temporary)
+
+        Users can revoke their own access'
+      operationId: revokeBreakGlassAccess
+      parameters:
+      - name: environmentId
+        in: path
+        description: UUID of the Environment
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BreakGlassRequest'
+        required: true
+      responses:
+        '204':
+          description: Request to revoke access completed successfully
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v3/aaa/breakglassaccess:
+    get:
+      tags:
+      - Apptio Authorized Access
+      summary: Gets a pageResult of BreakGlassAccess
+      description: 'Gets a pageResult of BreakGlassAccess which includes all the environments where the logged-in-user user has broken glass and the environments where the user has the ability to request authorized accessif includeDefaultAccess is set to true
+
+
+        The sortBy query parameter is a comma separated list of sort parameters. Acceptable values are ''CUSTOMER_NAME'', ''ENVIRONMENT_NAME'', ''EXPIRY_DATE'' and LOGIN. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''CUSTOMER_NAME''.'
+      operationId: getBreakGlassAccess_1
+      parameters:
+      - name: applicationId
+        in: query
+        description: UUID of the Application
+        schema:
+          type: string
+          format: uuid
+      - name: appTypes
+        in: query
+        description: String Name of the Application Type
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: environmentId
+        in: query
+        description: UUID of the Environment
+        schema:
+          type: string
+          format: uuid
+      - name: customerName
+        in: query
+        description: Name of the Customer
+        schema:
+          type: string
+      - name: login
+        in: query
+        description: login of the User
+        schema:
+          maxLength: 2147483647
+          minLength: 3
+          type: string
+      - name: includeDefaultAccess
+        in: query
+        description: Include access due to being in a default SSO group
+        schema:
+          type: boolean
+          default: false
+      - name: includeInternalAccess
+        in: query
+        description: Include access on internal environments
+        schema:
+          type: boolean
+          default: false
+      - name: sortBy
+        in: query
+        description: Comma separated list of sort parameters
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      - name: start
+        in: query
+        description: Starting index of the results
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        description: Number of results per page
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: BreakGlassAccess
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BreakGlassAccess'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v4/aaa/breakglassaccess:
+    get:
+      tags:
+      - Apptio Authorized Access
+      summary: Gets a pageResult of BreakGlassAccess
+      description: 'Gets a pageResult of BreakGlassAccess which includes all the environments where the logged-in-user user has broken glass and the environments where the user has the ability to request authorized access
+
+
+        The access query parameter scopes results to ALL, INTERNAL_ONLY, or EXTERNAL_ONLY, CURRENT_ACCESS_EXTERNAL_ONLY, CURRENT_ACCESS_INTERNAL_ONLY, CURRENT_ACCESS_ALL environments. Defaults to ALL.
+
+        The sortBy query parameter is a comma separated list of sort parameters. Acceptable values are ''CUSTOMER_NAME'', ''ENVIRONMENT_NAME'', ''EXPIRY_DATE'' and LOGIN. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''CUSTOMER_NAME''.'
+      operationId: getBreakGlassAccess_2
+      parameters:
+      - name: applicationId
+        in: query
+        description: UUID of the Application
+        schema:
+          type: string
+          format: uuid
+      - name: appTypes
+        in: query
+        description: String Name of the Application Type
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: environmentId
+        in: query
+        description: UUID of the Environment
+        schema:
+          type: string
+          format: uuid
+      - name: customerName
+        in: query
+        description: Name of the Customer
+        schema:
+          type: string
+      - name: login
+        in: query
+        description: login of the User
+        schema:
+          maxLength: 2147483647
+          minLength: 3
+          type: string
+      - name: access
+        in: query
+        description: Scopes results to ALL, INTERNAL_ONLY, EXTERNAL_ONLY, CURRENT_ACCESS_EXTERNAL_ONLY, CURRENT_ACCESS_INTERNAL_ONLY, or CURRENT_ACCESS_ALL environments
+        schema:
+          type: string
+          default: ALL
+      - name: sortBy
+        in: query
+        description: Comma separated list of sort parameters
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      - name: start
+        in: query
+        description: Starting index of the results
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        description: Number of results per page
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: BreakGlassAccess
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BreakGlassAccess'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+components:
+  schemas:
+    StringSetParam:
+      type: object
+    StringListParam:
+      type: object
+    AccessJustification:
+      type: object
+      properties:
+        team:
+          type: string
+          enum:
+          - '{name=CUSTOMER_SUCCESS, displayName=Customer Success}'
+          - '{name=ENGINEERING, displayName=Engineering}'
+          - '{name=PRESALES, displayName=Presales}'
+          - '{name=SUPPORT, displayName=Support}'
+          - '{name=PRODUCT, displayName=Product}'
+        reason:
+          type: string
+          enum:
+          - '{name=SUPPORT_CASE, displayName=Support Case, requiresTicketNumber=false, requiresCaseNumber=true}'
+          - '{name=CUSTOMER_REQUEST, displayName=Customer Request, requiresTicketNumber=false, requiresCaseNumber=false}'
+          - '{name=PROVISIONING, displayName=Provisioning, requiresTicketNumber=false, requiresCaseNumber=false}'
+          - '{name=PROVISIONING_GOV, displayName=Provisioning, requiresTicketNumber=true, requiresCaseNumber=false}'
+          - '{name=ENGINEERING_TICKET, displayName=Engineering Ticket, requiresTicketNumber=true, requiresCaseNumber=false}'
+          - '{name=PARTNER_SUPPORT, displayName=Partner Support, requiresTicketNumber=false, requiresCaseNumber=false}'
+          - '{name=PRODUCTION_INCIDENT, displayName=Production Incident, requiresTicketNumber=false, requiresCaseNumber=true}'
+          - '{name=POV_SUPPORT, displayName=POV Support, requiresTicketNumber=false, requiresCaseNumber=false}'
+          - '{name=CUSTOMER_DEMONSTRATION, displayName=Customer Demonstration, requiresTicketNumber=false, requiresCaseNumber=false}'
+          - '{name=INTERNAL_PROCESS_OR_PROJECT, displayName=Internal Process or Project, requiresTicketNumber=false, requiresCaseNumber=false}'
+          - '{name=INTERNAL_PROJECT, displayName=Internal Project, requiresTicketNumber=false, requiresCaseNumber=false}'
+          - '{name=UPGRADE_CONFIGURATION_AND_VALIDATION, displayName=Upgrade Configuration and Validation, requiresTicketNumber=false, requiresCaseNumber=false}'
+          - '{name=CONFIGURATION, displayName=Configuration, requiresTicketNumber=false, requiresCaseNumber=false}'
+          - '{name=SETTING_UP_OR_VALIDATING_BETA_ACCESS, displayName=Setting Up or Validating Beta Access, requiresTicketNumber=false, requiresCaseNumber=false}'
+          - '{name=UNDERSTANDING_USAGE_TO_IMPROVE_PRODUCT, displayName=Understanding Usage to Improve Product, requiresTicketNumber=false, requiresCaseNumber=false}'
+          - '{name=PS_DELIVERY_SERVICES, displayName=PS Delivery Services, requiresTicketNumber=false, requiresCaseNumber=false}'
+          - '{name=CS_CLIENT_MANAGEMENT, displayName=CS Client Management, requiresTicketNumber=false, requiresCaseNumber=false}'
+        ticketNumber:
+          type: string
+        caseNumber:
+          type: string
+        details:
+          maxLength: 900
+          minLength: 0
+          type: string
+        additionalJustification:
+          maxLength: 900
+          minLength: 0
+          type: string
+    BreakGlassRequest:
+      required:
+      - login
+      type: object
+      properties:
+        login:
+          type: string
+        justification:
+          type: string
+        expiryDate:
+          type: string
+          format: date-time
+        accessLength:
+          type: integer
+          format: int32
+        accessJustification:
+          $ref: '#/components/schemas/AccessJustification'
+    BreakGlassAccess:
+      type: object
+      properties:
+        environmentCategory:
+          type: string
+          enum:
+          - TRAINING
+          - POV
+          - PARTNER
+          - SKIP_AUTHZ
+          - PAID_SUBSCRIPTION
+          - SANDBOX
+          - TESTING
+          - TEMP
+          - INTERNAL_SANDBOX
+          - INTERNAL_RESTRICTED
+          - INTERNAL_TEMP
+          - MSP_PROVIDER
+          - UNKNOWN
+        customerSFId:
+          type: string
+        customerName:
+          type: string
+        environmentId:
+          type: string
+          format: uuid
+        environmentName:
+          type: string
+        login:
+          type: string
+        applicationNames:
+          type: array
+          items:
+            type: string
+        environmentUserId:
+          type: string
+          format: uuid
+        expiryDate:
+          type: string
+          format: date-time
+        justification:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

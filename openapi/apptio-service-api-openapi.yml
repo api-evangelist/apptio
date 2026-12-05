@@ -1,0 +1,932 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Service API
+  description: Service Operations
+tags:
+- name: Service
+  description: Service Operations
+paths:
+  /service/applicationnavigation:
+    get:
+      tags:
+      - Service
+      summary: Get Application Navigation info
+      description: 'Gets information used to draw the navigation menu for Application selection.
+
+
+        Query Parameters:
+
+        customerName: The Customer to get the Navigation objects for
+
+
+        Returns:
+
+        NavigableCustomer dto used to draw the Application selection menu'
+      operationId: applicationNavigation
+      parameters:
+      - name: customerName
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: CustomerNavigation dto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigableCustomer'
+        '400':
+          description: Invalid request data submitted
+        '403':
+          description: User does not have a role in the Environment specified
+        '404':
+          description: Customer specified does not exists
+  /service/entitlementregions:
+    get:
+      tags:
+      - Service
+      summary: Get list of Frontdoor URLs for the accesshub entitlement sync
+      description: Gets list of Frontdoor Regions' URLs that the accesshub sync will use to update user entitlements. Returns all commercial pre-production regions if the current region is not production, and all commercial production regions if the current region is production.
+      operationId: entitlementRegions
+      responses:
+        '200':
+          description: Frontdoor-AccessHub sync regions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+  /service/finger:
+    get:
+      tags:
+      - Service
+      summary: Get User entitlements and privileges for an Environment and ApplicationType
+      description: 'Gets User entitlements and privileges for an Environment and ApplicationType.
+
+        If Environment and ApplicationType are not specified, only basic information for the User will be returned.
+
+        When impersonating, contains User entitlements and privileges for both the impersonated User and logged in User.
+
+
+        Optional Query Parameters:
+
+        environmentId: UUID of Environment to look up User entitlements and privileges on. Defaults to null
+
+        appType: Filter ApplicationTypes shown in results. Does not filter Roles to ApplicationType. Defaults to null
+
+        includePermissions: If true will return permissions for the specified application type. Defaults to falseallAppTypes: If true and includePermissions is true will return permissions for all appTypes. Defaults to falseReturns:
+
+        JSON object containing information for the logged in User.
+
+        If an Environment and ApplicationType are provided, also displays Applications of the ApplicationType on the Environment and the User''s Roles and CustomRoles.
+
+        If impersonating and Environment and ApplicationType are shown, shows Roles and CustomRoles for the User being impersonated as well.'
+      operationId: finger
+      parameters:
+      - name: environmentId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: appType
+        in: query
+        schema:
+          type: string
+      - name: includePermissions
+        in: query
+        schema:
+          type: boolean
+      - name: includeHidden
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: allAppTypes
+        in: query
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: User data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Finger'
+        '400':
+          description: Invalid request data submitted
+  /service/isAccessManager:
+    get:
+      tags:
+      - Service
+      summary: Check if user is an Access Manager
+      description: 'Checks to see if the user is an Access Manager.
+
+
+        Permissions:
+
+        - manageEnvironment and manageUser on an Environment allows for Access Manager'
+      operationId: isAccessManager
+      responses:
+        '200':
+          description: Successfully checked the User
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /service/isAuthenticated:
+    get:
+      tags:
+      - Service
+      summary: Check if user is authenticated
+      description: 'Checks the validity of the token provided and return Identity if they are authenticated.
+
+        Server-to-server calls can set the "apptio-opentoken" HTTP header to authenticate.
+
+
+        Returns:
+
+        OpenID token for the user in header.
+
+        The id of the current session in the "apptio-session-id" header'
+      operationId: isAuthenticated
+      responses:
+        '200':
+          description: Successfully checked the user
+          headers:
+            apptio-session-id:
+              description: Id of the current session
+              style: simple
+        '401':
+          description: Token expired or invalid
+  /service/isNewLegacySsoAllowed:
+    get:
+      tags:
+      - Service
+      summary: Check if Frontdoor instance supports new Pingfed connections
+      operationId: isNewLegacySsoAllowed
+      responses:
+        '200':
+          description: Successfully checked
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /service/isProvisioner:
+    get:
+      tags:
+      - Service
+      summary: Check if user has provisioning rights
+      description: Checks if the user has MANAGE_PROVISIONING_DATA, MANAGE_CUSTOMER, or MANAGE_DOMAIN on the frontdoor environment.
+      operationId: isProvisioner
+      responses:
+        '200':
+          description: Successfully checked the user
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /service/isVerifyEnabled:
+    get:
+      tags:
+      - Service
+      summary: Check if Frontdoor instance supports IBM Verify connections
+      operationId: isVerifyEnabled
+      responses:
+        '200':
+          description: Successfully checked
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /service/navigation:
+    get:
+      tags:
+      - Service
+      summary: Get navigation info
+      description: 'Gets information used to draw the navigation menu in common chrome.
+
+
+        Query Parameters:
+
+        environmentId: (Optional) The current environment
+
+        applicationId: (Optional) Adds applicationId query parameter to impersonation URL
+
+        ignoreImpersonation: (Optional) Defines if need to ignore impersonated user and to use logged in one. Defaults to false
+
+        applicationEndpointsOnly: (Optional) True makes the endpoint return only the application endpoints. Defaults to false
+
+
+        Returns:
+
+        NavigationSpec dto containing ApplicationEndpoints and user information used to draw the common chrome navigation menu
+
+        See http://confluence.apptio.lan/display/rnd/Frontdoor+Common+Chrome+support for more details on Common Chrome and the NavigationSpec dto.'
+      operationId: navigation
+      parameters:
+      - name: environmentId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: applicationId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: ignoreImpersonation
+        in: query
+        schema:
+          type: boolean
+      - name: applicationEndpointsOnly
+        in: query
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: NavigationSpec dto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigateSpec'
+        '400':
+          description: Invalid request data submitted
+        '403':
+          description: You don’t have the required permissions to perform this operation.
+  /service/renewtoken:
+    get:
+      tags:
+      - Service
+      summary: Renew a user's token
+      description: 'Renews a user''s token if the token submitted is valid and meets the renewal criteria.
+
+        Server-to-server calls can set the "apptio-opentoken" HTTP header to authenticate.
+
+
+        Constraints:
+
+        Token must not be expired
+
+        User account must be active
+
+
+        Returns:
+
+        Header will contain the existing Frontdoor authentication token for user and any impersonated user (unchanged from before renewToken)
+
+        Header will contain updated validity timestamps (renewAfter, validTill, renewUntil)
+
+
+        Notes:
+
+        renewUntil remains unchanged
+
+        Extends token renewAfter to 5 minutes from current time
+
+        Extends token validTill to 1 hour from current time
+
+        validTill and renewAfter cannot exceed renewUntil time'
+      operationId: renewToken
+      responses:
+        '200':
+          description: Renew Token Successful
+        '401':
+          description: Unable to renew token. Token expired.
+  /service/supportedLanguages:
+    get:
+      tags:
+      - Service
+      summary: Get list of currently supported languages
+      operationId: supportedLanguages
+      responses:
+        '200':
+          description: Supported languages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+  /service/supportedregions:
+    get:
+      tags:
+      - Service
+      summary: Get list of currently supported regions
+      description: Get list of active deployment regions
+      operationId: supportedRegions
+      responses:
+        '200':
+          description: Supported regions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+components:
+  schemas:
+    NavigateSpec:
+      type: object
+      properties:
+        username:
+          type: string
+        profile:
+          type: string
+        impersonating:
+          type: boolean
+        impersonateUrl:
+          type: string
+        logoutUrl:
+          type: string
+        adminUrl:
+          type: string
+        environmentSelectionUrl:
+          type: string
+        changePasswordUrl:
+          type: string
+        environmentId:
+          type: string
+        applicationEndpoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/NavigableApplicationEndpoint'
+        managementPermissions:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        logoUrl:
+          type: string
+        faviconUrl:
+          type: string
+        logoWideUrl:
+          type: string
+        logoDarkUrl:
+          type: string
+    EnvironmentApplication:
+      type: object
+      properties:
+        internalName:
+          type: string
+        applicationEntitlementStatus:
+          type: string
+        id:
+          type: string
+          format: uuid
+        applicationId:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        hidden:
+          type: boolean
+        applicationType:
+          type: string
+        applicationEndpoints:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationEndpoint'
+        endpointGroup:
+          $ref: '#/components/schemas/ApplicationEndpointGroup'
+        entitlement_status:
+          type: string
+        provisioningMetadata:
+          type: object
+          additionalProperties:
+            type: string
+        hideNoAccess:
+          type: boolean
+        softDeleteDate:
+          type: string
+          format: date-time
+        features:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Feature'
+    NavigableApplicationEndpoint:
+      type: object
+      properties:
+        displayName:
+          type: string
+        url:
+          type: string
+        applicationId:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
+          format: int32
+        hasAccess:
+          type: boolean
+        endpointGroup:
+          $ref: '#/components/schemas/ApplicationEndpointGroup'
+        entitlement_status:
+          type: string
+        applicationType:
+          type: string
+    User:
+      required:
+      - domain
+      - email
+      - login
+      type: object
+      properties:
+        accountTypeEnum:
+          type: string
+          writeOnly: true
+          enum:
+          - SERVICE
+          - STANDARD
+          - LOCAL
+          - OAUTH_CLIENT
+          - UNKNOWN
+        id:
+          type: string
+          format: uuid
+        login:
+          maxLength: 80
+          minLength: 1
+          type: string
+        active:
+          type: boolean
+        full:
+          type: string
+        email:
+          type: string
+        persona:
+          type: string
+        forcePwdChange:
+          type: boolean
+        domain:
+          type: string
+        failedLoginCount:
+          type: integer
+          format: int32
+        lastSuccessfulLogin:
+          type: string
+          format: date-time
+        lastPasswordChange:
+          type: string
+          format: date-time
+        lastFailedLogin:
+          type: string
+          format: date-time
+        lastLoginOrApiKeyLogin:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        createdOn:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+        accountType:
+          type: string
+        external:
+          type: boolean
+        lockedUntil:
+          type: string
+          format: date-time
+        accountStatus:
+          type: string
+        ssoGroups:
+          type: array
+          items:
+            type: string
+        userEntitlements:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserEntitlement'
+    Permission:
+      type: object
+      properties:
+        validBefore:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        validFrom:
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        external:
+          type: boolean
+        defaultRoleOnly:
+          type: boolean
+    Finger:
+      type: object
+      properties:
+        customRolesRoles:
+          uniqueItems: true
+          type: array
+          writeOnly: true
+          items:
+            type: string
+        user:
+          $ref: '#/components/schemas/User'
+        environmentType:
+          type: string
+        loggedInUser:
+          $ref: '#/components/schemas/User'
+        applications:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerApplication'
+        defaultRoles:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        customRoles:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        loggedInUserDefaultRoles:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        loggedInUserCustomRoles:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        usingDomainDefault:
+          type: boolean
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        loggedInUserPermissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        ipAllowList:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    CustomRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        environment:
+          type: string
+          format: uuid
+    CSContact:
+      type: object
+      properties:
+        email:
+          type: string
+        name:
+          type: string
+    Environment:
+      type: object
+      properties:
+        updatedBy:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        applications:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/EnvironmentApplication'
+        customRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        customer:
+          type: string
+        createdBy:
+          type: string
+        external:
+          type: boolean
+        production:
+          type: boolean
+        ignoreDomainDefaultRole:
+          type: boolean
+        endpointGroups:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationEndpointGroup'
+        environment_category:
+          type: string
+        category:
+          type: string
+        supportedLangs:
+          uniqueItems: true
+          type: array
+          readOnly: true
+          items:
+            type: string
+        lastAccessed:
+          type: string
+          format: date-time
+        oauthEnabled:
+          type: boolean
+        preventAuthorizedAccess:
+          type: boolean
+    Feature:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    ApplicationEndpoint:
+      type: object
+      properties:
+        visibleDefaultRoles:
+          uniqueItems: true
+          type: array
+          writeOnly: true
+          items:
+            $ref: '#/components/schemas/Role'
+        visibleCustomRoles:
+          uniqueItems: true
+          type: array
+          writeOnly: true
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        environment_application_id:
+          type: string
+          format: uuid
+        environment_id:
+          type: string
+          format: uuid
+        application_id:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
+          format: int32
+        visibleRoles:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        hiddenFromNav:
+          type: boolean
+        endpointGroup:
+          $ref: '#/components/schemas/ApplicationEndpointGroup'
+    ApplicationEndpointGroup:
+      required:
+      - environmentId
+      - id
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        environmentId:
+          type: string
+          format: uuid
+    Customer:
+      required:
+      - name
+      type: object
+      properties:
+        domain:
+          type: string
+        createdBy:
+          type: string
+        updatedBy:
+          type: string
+        adDomain:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        environments:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Environment'
+        applications:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerApplication'
+        domainType:
+          type: string
+        external:
+          type: boolean
+        salesforce_id:
+          type: string
+        salesforce_name:
+          type: string
+        region:
+          type: string
+        csOwners:
+          maxItems: 1
+          minItems: 0
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        cso:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CSContact'
+        csa:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CSContact'
+        csm:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CSContact'
+        geo_location_block:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        ibm_identifiers:
+          $ref: '#/components/schemas/IbmIdentifiers'
+        customAuthAccessGroup:
+          type: string
+    Role:
+      required:
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        external:
+          type: boolean
+        grantable_by:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        role_filtering:
+          type: string
+        roleAlwaysShown:
+          type: boolean
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        oauthSupportedScope:
+          type: string
+          enum:
+          - ROLE_ONLY
+          - ROLE_AND_SCOPE
+    CustomerApplication:
+      type: object
+      properties:
+        application:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        features:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Feature'
+    NavigableCustomer:
+      type: object
+      properties:
+        selectedCustomer:
+          type: string
+        environments:
+          type: array
+          items:
+            $ref: '#/components/schemas/NavigableEnvironment'
+        customers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Customer'
+    IbmIdentifiers:
+      type: object
+      properties:
+        ICNs:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        mpp_ids:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    NavigableEnvironment:
+      type: object
+      properties:
+        name:
+          type: string
+        id:
+          type: string
+          format: uuid
+        applications:
+          type: array
+          items:
+            $ref: '#/components/schemas/NavigableApplicationEndpoint'
+    UserEntitlement:
+      required:
+      - entitlementType
+      - entitlementValue
+      type: object
+      properties:
+        login:
+          type: string
+        entitlementType:
+          type: string
+        entitlementValue:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

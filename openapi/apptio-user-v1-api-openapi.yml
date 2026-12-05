@@ -1,0 +1,2223 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio User V1 API
+  description: Operations for Users
+tags:
+- name: user-v1
+  description: Operations for Users
+paths:
+  /api/user/activate:
+    put:
+      tags:
+      - user-v1
+      summary: Activate a User
+      description: 'Activates the given User.
+
+        The User object must contain either the login or the UUID of the User to activate
+
+
+        JSON Parameters:
+
+        login: (Key 1) Login of the User to activate
+
+        id: (Key 2) UUID of the User to activate
+
+
+        Permissions:
+
+        Logged in User must have permissions to UPDATE users of the authentication Domain of the User to activate. A User can UPDATE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of Authentication Domains.
+
+        - manageUser allows for UPATE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for UPDATE of any authentication Domain.'
+      operationId: activateUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      responses:
+        '200':
+          description: User activated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: User specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/users/activate:
+    put:
+      tags:
+      - user-v1
+      summary: Activate a list of Users
+      description: 'Activates Users in the given list of Ids.
+
+        The Id objects must contain either the login or the UUID of the Users to activate
+
+        This operation is atomic
+
+
+        JSON Parameters:
+
+        []: This method expects a JSON array of Id objects as input
+
+        Permissions:
+
+        Logged in User must have permissions to UPDATE users of the authentication Domain of the Users to activate. A User can UPDATE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of Authentication Domains.
+
+        - manageUser allows for UPATE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for UPDATE of any authentication Domain.'
+      operationId: bulkActivate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              maxItems: 500
+              minItems: 1
+              type: array
+              items:
+                $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Users activated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: One or more of the specified Users does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation on one or more of the specified Users.
+  /api/users/deactivate:
+    put:
+      tags:
+      - user-v1
+      summary: Deactivate a list of Users
+      description: 'Deactivates Users in the given list of Ids.
+
+        The Id objects must contain either the login or the UUID of the Users to deactivate
+
+        This operation is atomic
+
+
+        JSON Parameters:
+
+        []: This method expects a JSON array of Id objects as input
+
+        Permissions:
+
+        Logged in User must have permissions to UPDATE users of the authentication Domain of the Users to deactivate. A User can UPDATE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of Authentication Domains.
+
+        - manageUser allows for UPATE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for UPDATE of any authentication Domain.'
+      operationId: bulkDeactivate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              maxItems: 500
+              minItems: 1
+              type: array
+              items:
+                $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Users deactivated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: One or more of the specified Users does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation on one or more of the specified Users.
+  /api/users:
+    post:
+      tags:
+      - user-v1
+      summary: Create multiple Users in a specified domain
+      description: 'Creates multiple Users in the specified domain. This operation is atomic
+
+
+        JSON Parameters:
+
+        domain: Authentication Domain to create the Users in
+
+        users: JSON Array of Users to create in the specified domain
+
+        active: (Optional) Boolean flag specifying the active status of the Users created
+
+
+        Constraints:
+
+        ids of the Users to create must be unique
+
+        logins of the Users to create must be unique and valid email addresses
+
+        emails of the Users to create must be valid email addresses
+
+
+        Optional Query Parameters:
+
+        sendEmail: Boolean flag specifying whether an email should be sent to created User''s email. Defaults to true
+
+        ignoreDuplicate: Boolean flag specifying whether to ignore duplicates and continue. Defaults to false
+
+
+        Permissions:
+
+        Logged in User must have permissions to CREATE users in the authentication Domain specified. A User can CREATE Users in an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for CREATE on the following sets of Authentication Domains.
+
+        - manageUser allows for CREATE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for CREATE of any authentication Domain.'
+      operationId: createUsers
+      parameters:
+      - name: sendEmail
+        in: query
+        schema:
+          type: boolean
+          default: true
+      - name: ignoreDuplicate
+        in: query
+        schema:
+          type: boolean
+          default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Users'
+        required: true
+      responses:
+        '201':
+          description: Users created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkResults'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    delete:
+      tags:
+      - user-v1
+      summary: Bulk Deletes a list of Users
+      description: 'Deletes Users in the given list of Ids.
+
+        The Id objects must contain either the login or the UUID of the Users to delete
+
+
+        JSON Parameters:
+
+        []: This method expects a JSON array of Id objects as input
+
+        Constraints:
+
+        Users cannot delete their own accounts
+
+        All roles must be revoked from a User before it can be deleted
+
+
+        Permissions:
+
+        Logged in User must have permissions to DELETE users of the authentication Domain of the Users to delete. A User can DELETE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        Additionally, Frontdoor level permissions allow for DELETE on the following sets of Authentication Domains.
+
+        - manageUser allows for DELETE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for DELETE of any authentication Domain.'
+      operationId: bulkDelete
+      parameters:
+      - name: domainName
+        in: query
+        schema:
+          type: string
+      - name: force
+        in: query
+        schema:
+          type: boolean
+          default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              maxItems: 500
+              minItems: 1
+              type: array
+              items:
+                $ref: '#/components/schemas/Id'
+      responses:
+        '204':
+          description: Users deleted
+        '400':
+          description: Invalid data provided
+        '404':
+          description: One or more of the specified Users does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation on one or more of the specified Users.
+  /api/users/forcepasswordchange:
+    post:
+      tags:
+      - user-v1
+      summary: Force Password Change on a list of Users
+      description: 'Forces Password Change on login for Users in the given list of Ids.
+
+        The Id objects must contain either the login or the UUID of the Users to force password resets for
+
+        This operation is atomic
+
+
+        JSON Parameters:
+
+        []: This method expects a JSON array of Id objects as input
+
+        Permissions:
+
+        Logged in User must have permissions to UPDATE users of the authentication Domain of the Users to force password resets for. A User can UPDATE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of Authentication Domains.
+
+        - manageUser allows for UPATE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for UPDATE of any authentication Domain.'
+      operationId: bulkForcePwChange
+      requestBody:
+        content:
+          application/json:
+            schema:
+              maxItems: 500
+              minItems: 1
+              type: array
+              items:
+                $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Users PW Change Set
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: One or more of the specified Users does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation on one or more of the specified Users.
+  /api/users/unlock:
+    put:
+      tags:
+      - user-v1
+      summary: Unlock a list of Users
+      description: 'Unlocks Users in the given list of Ids.
+
+        The Id objects must contain either the login or the UUID of the Users to unlock
+
+        This operation is atomic
+
+
+        JSON Parameters:
+
+        []: This method expects a JSON array of Id objects as input
+
+        Permissions:
+
+        Logged in User must have permissions to UPDATE users of the authentication Domain of the Users to unlock. A User can UPDATE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of Authentication Domains.
+
+        - manageUser allows for UPATE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for UPDATE of any authentication Domain.'
+      operationId: bulkUnlock
+      requestBody:
+        content:
+          application/json:
+            schema:
+              maxItems: 500
+              minItems: 1
+              type: array
+              items:
+                $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Users unlocked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: One or more of the specified Users does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation on one or more of the specified Users.
+  /api/user/changeaccounttype:
+    put:
+      tags:
+      - user-v1
+      summary: Change AccountType of a User
+      description: 'Changes the AccountType the given User.
+
+        The User object must contain either the login or the UUID of the User to activate
+
+
+        JSON Parameters:
+
+        login: (Key 1) Login of the User to activate
+
+        id: (Key 2) UUID of the User to activate
+
+
+        Permissions:
+
+        Logged in User must have manageUser (and manageExternal if domain is External) or have the MSP Admin role on the MSP Provider environment in the parent domain to change a User''s AccountType to SERVICE or back to STANDARD'
+      operationId: changeAccountType
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      responses:
+        '200':
+          description: User account type updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: User specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/user:
+    put:
+      tags:
+      - user-v1
+      summary: Update a User
+      description: 'Updates a User.
+
+        The User object must contain either the login or the UUID of the User to update
+
+
+        JSON Parameters:
+
+        login: (Key 1) Login of the User to update
+
+        id: (Key 2) UUID of the User to update
+
+        email: Email of the User to update
+
+        full: Full name of the User to update
+
+        forcePwdChange: Boolean flag to force a User to change their password on next login. Defaults to false
+
+
+        Constraints:
+
+        id of the User to create must be unique
+
+        login of the User to create must be unique and a valid email address
+
+        email of the User to create must be a valid email address
+
+
+        Permissions:
+
+        Logged in User must have permissions to UPDATE users of the authentication Domain of the User to update. A User can UPDATE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        The logged in User can also update their own email or full name.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of Authentication Domains.
+
+        - manageUser allows for UPDATE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for UPDATE of any authentication Domain.'
+      operationId: updateUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      responses:
+        '200':
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: User specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    post:
+      tags:
+      - user-v1
+      summary: Create a User
+      description: 'Creates a User.
+
+
+        JSON Parameters:
+
+        login: Login of the User to create
+
+        email: Email of the User to create
+
+        domain: Authentication Domain to create the User in
+
+        id: (Optional) UUID of the User to create. Defaults to a random UUID
+
+        active: (Optional) Active status of the User to create. Defaults to true
+
+        full: (Optional) Full name of the User to createaccountType: (Optional) Account type of the User to create. Defaults to STANDARD
+
+        password: (Optional) Password of the User to create. Defaults to an empty value
+
+        forcePwdChange: (Optional) Boolean flag to force a User to change their password on next login. Defaults to false
+
+
+        Optional Query Parameters:
+
+        sendEmail: Boolean flag specifying whether an email should be sent to created User''s email. Defaults to true
+
+
+        Constraints:
+
+        id of the User to create must be unique
+
+        login of the User to create must be unique and a valid email address
+
+        email of the User to create must be a valid email address
+
+
+        Permissions:
+
+        Logged in User must have permissions to CREATE users in the authentication Domain specified. A User can CREATE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for CREATE on the following sets of Authentication Domains.
+
+        - manageUser allows for CREATE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for CREATE of any authentication Domain.'
+      operationId: createUser
+      parameters:
+      - name: sendEmail
+        in: query
+        schema:
+          type: boolean
+          default: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserWithPassword'
+        required: true
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    delete:
+      tags:
+      - user-v1
+      summary: Delete a User
+      description: 'Deletes a User.
+
+        The Id object must contain either the login or the UUID of the User to delete
+
+
+        JSON Parameters:
+
+        id: login or user Id for the user being deleted
+
+        Constraints:
+
+        Users cannot delete their own accounts
+
+        All roles must be revoked from a User before it can be deleted
+
+
+        Permissions:
+
+        Logged in User must have permissions to DELETE users of the Users authentication Domain A User can DELETE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for DELETE on the following sets of Authentication Domains.
+
+        - manageUser allows for DELETE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for DELETE of any authentication Domain.'
+      operationId: deleteUser
+      parameters:
+      - name: force
+        in: query
+        schema:
+          type: boolean
+          default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Id'
+        required: true
+      responses:
+        '204':
+          description: User deleted
+        '404':
+          description: User specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/user/deactivate:
+    put:
+      tags:
+      - user-v1
+      summary: Deactivate a User
+      description: 'Deactivates the given User.
+
+        The User object must contain either the login or the UUID of the User to deactivate
+
+
+        JSON Parameters:
+
+        login: (Key 1) Login of the User to deactivate
+
+        id: (Key 2) UUID of the User to deactivate
+
+
+        Permissions:
+
+        Logged in User must have permissions to UPDATE users of the authentication Domain of the User to deactivate. A User can UPDATE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of Authentication Domains.
+
+        - manageUser allows for UPATE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for UPDATE of any authentication Domain.'
+      operationId: deactivateUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      responses:
+        '200':
+          description: User deactivated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: User specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/users/{domainName}:
+    delete:
+      tags:
+      - user-v1
+      summary: Delete all users in the specified Domain.
+      description: 'Deletes all users in the specified Authentication Domain.
+
+        This operation is atomic
+
+
+        URL Path Parameters:
+
+        domainName: Name of the Authentication Domain to delete all Users in
+
+
+        Optional Query Parameters:
+
+        dryRun: Boolean flag specifying whether the operation should be a dryrun. Defaults to false
+
+
+        Constraints:
+
+        Users cannot delete their own accounts
+
+        This operation cannot be performed in a production instance of Frontdoor
+
+        All roles must be revoked from a User before it can be deleted
+
+
+        Permissions:
+
+        Logged in User must have permissions to DELETE users of the authentication Domain of the Users to delete. A User can DELETE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        Additionally, Frontdoor level permissions allow for DELETE on the following sets of Authentication Domains.
+
+        - manageUser allows for DELETE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for DELETE of any authentication Domain.'
+      operationId: deleteUsersInDomain
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: dryRun
+        in: query
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: User deletion possible
+        '204':
+          description: Users deleted
+        '400':
+          description: Invalid data provided
+        '403':
+          description: One or more of the user's still have a role in an environment
+        '404':
+          description: Domain not found
+        '401':
+          description: You don't have the required permissions to perform this operation on the specified Domain.
+  /api/export/users/domain/{domainName}:
+    get:
+      tags:
+      - user-v1
+      summary: Exports list of Users for a specified authentication Domain in CSV format
+      description: 'Exports list of Users in the domain specified in CSV format. Data will be returned as an attachment in a series of chunks.
+
+
+        URL Path Parameters:
+
+        domainName: Name of the Domain to read
+
+
+        Optional Query Parameters:
+
+        locale: If specified, translates the CSV headers to the specified locale. Throws an exception if locale not supported. If not provided, defaults to en_US
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of this authentication Domain. A User can READ Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged-in-user must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of users.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageExternal allows for READ of any external authentication Domain.'
+      operationId: exportByDomain
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: locale
+        in: query
+        schema:
+          maxLength: 80
+          minLength: 0
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: CSV file with requested Users for Domain
+        '404':
+          description: Requested Domain NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/user/{id}:
+    get:
+      tags:
+      - user-v1
+      summary: Get the User with specified ID
+      description: 'Gets the User with the specified ID.
+
+
+        URL Path Parameters:
+
+        id: ID or Login of the User to search for
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of the authentication Domain of the User to find. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: getUser
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: X-FD-Cldy-Apikey
+        in: header
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: Requested User NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/summaryusers/role/{roleName}:
+    get:
+      tags:
+      - user-v1
+      summary: Get a PageResult of SummaryUsers with the given Role in at least one environment
+      description: 'Gets a PageResult of SummaryUsers with the given Role in at least one environment.
+
+
+        URL Path Parameters:
+
+        roleName: Name of the Role to search for. Default Roles only
+
+
+        Optional Query Parameters:
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', ''active'', ''full_name'', and ''last_login''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        Permissions:
+
+        Logged in User must have Frontdoor level permissions of readUser or manageUser and manageExternal and manageProduciton to use this API.'
+      operationId: getSummaryUsersByRole
+      parameters:
+      - name: roleName
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      responses:
+        '200':
+          description: Requested SummaryUsers with Role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryUser'
+        '404':
+          description: Requested Role NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/users/domain/{domainName}:
+    get:
+      tags:
+      - user-v1
+      summary: Get a PageResult of Users in the specified Authentication Domain
+      description: 'Gets a PageResult of Users in the Authentication Domain specified.
+
+
+        URL Path Parameters:
+
+        domainName: Name of the Authentication Domain to read
+
+
+        Optional Query Parameters:
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        hideInactive: Boolean flag to toggle filtering of inactive users from the results. Defaults to false
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', ''active'', ''full_name'', and ''last_login''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        If-modified-since header:
+
+        Once a full list is retrieved, updates to the list can be retrieved by specifying the if-modified-since header on requests.
+
+        Please reference https://confluence.apptio.com/display/rnd/Paginated+APIs%2C+Retrieving+updates+to+result+sets%2C+Sorting+and+Search+in+Frontdoor for more information on pagination and retrieving updates to a result set.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of this authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: getUsers
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: hideInactive
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      - name: If-Modified-Since
+        in: header
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested Users for Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Requested Domain NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/user/login/{login}:
+    get:
+      tags:
+      - user-v1
+      summary: Get the User with specified login
+      description: 'Gets the User with the specified Login.
+
+
+        URL Path Parameters:
+
+        name: Login to search for
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of the authentication Domain of the User to find. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: getByLogin
+      parameters:
+      - name: login
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      responses:
+        '200':
+          description: Requested User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Requested User NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/users/contacts/{domainName}:
+    get:
+      tags:
+      - user-v1
+      summary: Get a PageResult of Contacts in the specified Authentication Domain
+      description: 'Gets a PageResult of Contacts in the Authentication Domain specified.
+
+
+        URL Path Parameters:
+
+        domainName: Name of the Authentication Domain to read
+
+
+        Optional Query Parameters:
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        roles: Comma separated list of Role names. If a User has at least one of the Roles specified on a Domain Environment, they will be returned in PageResult as above. Defaults to no filter.
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', ''full_name'', ''active'', ''last_login'', ''last_user_or_api_key_login'', ''account_type'', ''domain'', and ''id''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of this authentication Domain. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: findContacts
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: roles
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      responses:
+        '200':
+          description: Requested Contacts for Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+        '404':
+          description: Requested Domain NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/summaryusers/search:
+    get:
+      tags:
+      - user-v1
+      summary: Gets a list of SummaryUsers in the given Authentication Domain sorted by login
+      description: 'Gets a list of SummaryUsers (max 100) in the Authentication Domain sorted by login.
+
+
+        Returns:
+
+        List of SummaryUsers (max 100) sorted by login.
+
+
+        Optional Query Parameters:
+
+        hideInactive: Boolean flag to toggle filtering of inactive users from the results. Defaults to false
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', ''full_name'', ''active'', ''last_login'', ''last_user_or_api_key_login'', ''account_type'', ''domain'', ''id'', ''created_by'', and ''created_on''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of this authentication Domain. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: getSummaryUserByDomain
+      parameters:
+      - name: domainName
+        in: query
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: hideInactive
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      responses:
+        '200':
+          description: Requested SummaryUser for Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryUser'
+        '404':
+          description: Requested Domain NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/user/permissions:
+    get:
+      tags:
+      - user-v1
+      summary: Gets the current user's permissions in specified Domain
+      description: 'Gets the current user''s permissions in specified Domain.
+
+
+        URL Path Parameters:
+
+        domainName: Name of the Authentication Domain to search within
+
+
+        Returns:
+
+        List of Permissions logged in User has for selected domainPermissions:
+
+        Only permissions assigned to user will be returned'
+      operationId: getUserDomainPermissions
+      parameters:
+      - name: domain
+        in: query
+        description: Domain name unique identifier
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      responses:
+        '200':
+          description: Requested User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: Requested User NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/users/search:
+    get:
+      tags:
+      - user-v1
+      summary: Gets a list of Users in the given Authentication Domain sorted by login
+      description: 'Gets a list of Users (max 100) in the Authentication Domain sorted by login
+
+
+        Returns:
+
+        List of Users (max 100) in the given Authentication Domain sorted by login
+
+
+        Optional Query Parameters:
+
+        hideInactive: Boolean flag to toggle filtering of inactive users from the results. Defaults to false
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', ''full_name'', ''active'', ''last_login'', ''last_user_or_api_key_login'', ''account_type'', ''domain'', ''id'', ''created_by'', and ''created_on''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of this authentication Domain. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: searchByDomain
+      parameters:
+      - name: domainName
+        in: query
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: hideInactive
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      responses:
+        '200':
+          description: Requested Users for Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Requested Domain NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/users/search/{searchString}:
+    get:
+      tags:
+      - user-v1
+      summary: Search the given Authentication Domain for Users with a login or full name…
+      description: 'Gets a list of Users (max 100) in the Authentication Domain specified that have logins or full names matching the search string.
+
+
+        Returns:
+
+        List of Users (max 100) with logins or full names matching the search string
+
+
+        URL Path Parameters:
+
+        searchString: String to search for in logins and full names
+
+
+        Optional Query Parameters:
+
+        hideInactive: Boolean flag to toggle filtering of inactive users from the results. Defaults to false
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', ''full_name'', ''active'', ''last_login'', ''last_user_or_api_key_login'', ''account_type'', ''domain'', ''id'', ''created_by'', and ''created_on''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of this authentication Domain. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: searchByDomain_1
+      parameters:
+      - name: domainName
+        in: query
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: searchString
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 0
+          type: string
+      - name: hideInactive
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      responses:
+        '200':
+          description: Requested Users for Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Requested Domain NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/summaryusers/search/{searchString}:
+    get:
+      tags:
+      - user-v1
+      summary: Search the given Authentication Domain for SummaryUsers with a login or full…
+      description: 'Gets a list of SummaryUsers (max 100) in the Authentication Domain specified that have logins or full names matching the search string.
+
+
+        Returns:
+
+        List of SummaryUsers (max 100) with logins or full names matching the search string.
+
+
+        URL Path Parameters:
+
+        searchString: String to search for in logins and full names
+
+
+        Optional Query Parameters:
+
+        hideInactive: Boolean flag to toggle filtering of inactive users from the results. Defaults to false
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', ''full_name'', ''active'', ''last_login'', ''last_user_or_api_key_login'', ''account_type'', ''domain'', ''id'', ''created_by'', and ''created_on''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of this authentication Domain. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: searchSummaryUserByDomain
+      parameters:
+      - name: domainName
+        in: query
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: searchString
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 0
+          type: string
+      - name: hideInactive
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      responses:
+        '200':
+          description: Requested SummaryUser for Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryUser'
+        '404':
+          description: Requested Domain NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/summaryusers/domain/{domainName}:
+    get:
+      tags:
+      - user-v1
+      summary: Get a PageResult of SummaryUsers in the specified Authentication Domain
+      description: 'Gets a PageResult of SummaryUsers in the Authentication Domain specified.
+
+
+        URL Path Parameters:
+
+        domainName: Name of the Authentication Domain to read
+
+
+        Optional Query Parameters:
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        hideInactive: Boolean flag to toggle filtering of inactive users from the results. Defaults to false
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', ''active'', ''full_name'', and ''last_login''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        If-modified-since header:
+
+        Once a full list is retrieved, updates to the list can be retrieved by specifying the if-modified-since header on requests.
+
+        Please reference https://confluence.apptio.com/display/rnd/Paginated+APIs%2C+Retrieving+updates+to+result+sets%2C+Sorting+and+Search+in+Frontdoor for more information on pagination and retrieving updates to a result set.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ users of this authentication Domain. A User can READ Users of an authentication Domain if they have the ''manageUser'' or ''readUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain.
+
+        A User of a different authentication Domain can READ Users of this authentication Domain if they have the ''manageDomainUsers'' or ''readDomainUsers'' permission on any Environment under the Customer or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Authentication Domains.
+
+        - manageUser or readUser allows for READ of any internal authentication Domain.
+
+        - manageUser or readUser and manageExternal allows for READ of any authentication Domain.'
+      operationId: searchSummaryUserByDomain_1
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: hideInactive
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      - name: If-Modified-Since
+        in: header
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested SummaryUsers for Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryUser'
+        '404':
+          description: Requested Domain NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/user/unlock:
+    put:
+      tags:
+      - user-v1
+      summary: Unlock a User
+      description: 'Unlocks the given User.
+
+        The User object must contain either the login or the UUID of the User to unlock
+
+
+        JSON Parameters:
+
+        login: (Key 1) Login of the User to unlock
+
+        id: (Key 2) UUID of the User to unlock
+
+
+        Permissions:
+
+        Logged in User must have permissions to UPDATE users of the authentication Domain of the User to unlock. A User can UPDATE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain. The logged in User must be of the same authentication Domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of Authentication Domains.
+
+        - manageUser allows for UPDATE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for UPDATE of any authentication Domain.'
+      operationId: unlockUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      responses:
+        '200':
+          description: User unlocked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: User specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/user/username:
+    put:
+      tags:
+      - user-v1
+      summary: Update a user's login
+      description: 'Updates a user''s login.
+
+        JSON Parameters:
+
+        login: login of the User to update
+
+        newLogin: new login
+
+
+        Constraints:
+
+        new login of the User to create must be unique and a valid email address
+
+
+        Permissions:
+
+        Logged in User must have permissions to UPDATE users of the authentication Domain of the User to update. A User can UPDATE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain. The logged in User must be of the same authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of Authentication Domains.
+
+        - manageUser allows for UPDATE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for UPDATE of any authentication Domain.'
+      operationId: updateLogin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginUpdate'
+        required: true
+      responses:
+        '200':
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: User specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+components:
+  schemas:
+    SummaryUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        login:
+          type: string
+        domain:
+          type: string
+        active:
+          type: boolean
+        full:
+          type: string
+        short:
+          type: string
+        email:
+          type: string
+        locale:
+          type: string
+        failedLoginCount:
+          type: integer
+          format: int32
+        lastSuccessfulLogin:
+          type: string
+          format: date-time
+        lastLoginOrApiKeyLogin:
+          type: string
+          format: date-time
+        accountStatus:
+          type: string
+        environments:
+          type: array
+          items:
+            $ref: '#/components/schemas/SummaryEnvironment'
+        accountType:
+          type: string
+        createdBy:
+          type: string
+        createdOn:
+          type: string
+          format: date-time
+        lastSuccessfulLoginEpoch:
+          type: integer
+          format: int64
+    EnvironmentApplication:
+      type: object
+      properties:
+        internalName:
+          type: string
+        applicationEntitlementStatus:
+          type: string
+        id:
+          type: string
+          format: uuid
+        applicationId:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        hidden:
+          type: boolean
+        applicationType:
+          type: string
+        applicationEndpoints:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationEndpoint'
+        endpointGroup:
+          $ref: '#/components/schemas/ApplicationEndpointGroup'
+        entitlement_status:
+          type: string
+        provisioningMetadata:
+          type: object
+          additionalProperties:
+            type: string
+        hideNoAccess:
+          type: boolean
+        softDeleteDate:
+          type: string
+          format: date-time
+        features:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Feature'
+    User:
+      required:
+      - domain
+      - email
+      - login
+      type: object
+      properties:
+        accountTypeEnum:
+          type: string
+          writeOnly: true
+          enum:
+          - SERVICE
+          - STANDARD
+          - LOCAL
+          - OAUTH_CLIENT
+          - UNKNOWN
+        id:
+          type: string
+          format: uuid
+        login:
+          maxLength: 80
+          minLength: 1
+          type: string
+        active:
+          type: boolean
+        full:
+          type: string
+        email:
+          type: string
+        persona:
+          type: string
+        forcePwdChange:
+          type: boolean
+        domain:
+          type: string
+        failedLoginCount:
+          type: integer
+          format: int32
+        lastSuccessfulLogin:
+          type: string
+          format: date-time
+        lastPasswordChange:
+          type: string
+          format: date-time
+        lastFailedLogin:
+          type: string
+          format: date-time
+        lastLoginOrApiKeyLogin:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        createdOn:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+        accountType:
+          type: string
+        external:
+          type: boolean
+        lockedUntil:
+          type: string
+          format: date-time
+        accountStatus:
+          type: string
+        ssoGroups:
+          type: array
+          items:
+            type: string
+        userEntitlements:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserEntitlement'
+    UserWithPassword:
+      required:
+      - domain
+      - email
+      - login
+      type: object
+      properties:
+        accountTypeEnum:
+          type: string
+          writeOnly: true
+          enum:
+          - SERVICE
+          - STANDARD
+          - LOCAL
+          - OAUTH_CLIENT
+          - UNKNOWN
+        id:
+          type: string
+          format: uuid
+        login:
+          maxLength: 80
+          minLength: 1
+          type: string
+        active:
+          type: boolean
+        full:
+          type: string
+        email:
+          type: string
+        persona:
+          type: string
+        forcePwdChange:
+          type: boolean
+        domain:
+          type: string
+        failedLoginCount:
+          type: integer
+          format: int32
+        lastSuccessfulLogin:
+          type: string
+          format: date-time
+        lastPasswordChange:
+          type: string
+          format: date-time
+        lastFailedLogin:
+          type: string
+          format: date-time
+        lastLoginOrApiKeyLogin:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        createdOn:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+        accountType:
+          type: string
+        external:
+          type: boolean
+        lockedUntil:
+          type: string
+          format: date-time
+        accountStatus:
+          type: string
+        ssoGroups:
+          type: array
+          items:
+            type: string
+        userEntitlements:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserEntitlement'
+        password:
+          type: string
+    LoginUpdate:
+      required:
+      - login
+      - newLogin
+      type: object
+      properties:
+        userId:
+          type: string
+        login:
+          type: string
+        type:
+          type: string
+        newLogin:
+          type: string
+    Permission:
+      type: object
+      properties:
+        validBefore:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        validFrom:
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        external:
+          type: boolean
+        defaultRoleOnly:
+          type: boolean
+    Users:
+      required:
+      - domain
+      - users
+      type: object
+      properties:
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        domain:
+          type: string
+        active:
+          type: boolean
+        external:
+          type: boolean
+    CustomRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        environment:
+          type: string
+          format: uuid
+    SummaryEnvironment:
+      type: object
+      properties:
+        customer:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        environmentCategory:
+          type: string
+        lastAccessedDate:
+          type: string
+          format: date-time
+        external:
+          type: boolean
+        production:
+          type: boolean
+        createdBy:
+          type: string
+        updatedBy:
+          type: string
+        applications:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedObject'
+        environment_applications:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/EnvironmentApplication'
+        supportedLangs:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        honorSsoRoles:
+          type: boolean
+        createdDate:
+          type: string
+          format: date-time
+    Feature:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    ApplicationEndpoint:
+      type: object
+      properties:
+        visibleDefaultRoles:
+          uniqueItems: true
+          type: array
+          writeOnly: true
+          items:
+            $ref: '#/components/schemas/Role'
+        visibleCustomRoles:
+          uniqueItems: true
+          type: array
+          writeOnly: true
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        environment_application_id:
+          type: string
+          format: uuid
+        environment_id:
+          type: string
+          format: uuid
+        application_id:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
+          format: int32
+        visibleRoles:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        hiddenFromNav:
+          type: boolean
+        endpointGroup:
+          $ref: '#/components/schemas/ApplicationEndpointGroup'
+    BulkResults:
+      type: object
+      properties:
+        success:
+          type: array
+          items:
+            type: object
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorMessage'
+    StringSetParam:
+      type: object
+    StringListParam:
+      type: object
+    Contact:
+      type: object
+      properties:
+        email:
+          type: string
+        fullname:
+          type: string
+        login:
+          type: string
+    ErrorMessage:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        error:
+          type: string
+        translationKey:
+          type: string
+        substitutions:
+          type: array
+          items:
+            type: string
+        errors:
+          type: array
+          items:
+            type: string
+    NamedObject:
+      type: object
+      properties:
+        name:
+          type: string
+    ApplicationEndpointGroup:
+      required:
+      - environmentId
+      - id
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        environmentId:
+          type: string
+          format: uuid
+    Role:
+      required:
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        external:
+          type: boolean
+        grantable_by:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        role_filtering:
+          type: string
+        roleAlwaysShown:
+          type: boolean
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        oauthSupportedScope:
+          type: string
+          enum:
+          - ROLE_ONLY
+          - ROLE_AND_SCOPE
+    Id:
+      required:
+      - id
+      type: object
+      properties:
+        id:
+          type: string
+    UserEntitlement:
+      required:
+      - entitlementType
+      - entitlementValue
+      type: object
+      properties:
+        login:
+          type: string
+        entitlementType:
+          type: string
+        entitlementValue:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

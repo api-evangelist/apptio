@@ -1,0 +1,26 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Heartbeat.txt API
+tags:
+- name: Heartbeat.txt
+paths:
+  /heartbeat.txt:
+    get:
+      operationId: heartbeat
+      responses:
+        default:
+          description: default response
+          content:
+            application/json: {}
+      tags:
+      - Heartbeat.txt
+      summary: Heartbeat
+      x-summary-source: derived
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

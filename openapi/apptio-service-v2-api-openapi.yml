@@ -1,0 +1,77 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Service V2 API
+  description: Service Operations
+tags:
+- name: service-v2
+  description: Service Operations
+paths:
+  /service/v2/translations/{locale}:
+    get:
+      tags:
+      - service-v2
+      summary: Get all translations for a locale
+      description: Returns the full translation key-value map for the given locale
+      operationId: getTranslations
+      parameters:
+      - name: locale
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Translation map
+          content:
+            application/json:
+              schema:
+                type: string
+        '404':
+          description: Locale not found
+  /service/v2/localizationConfig:
+    get:
+      tags:
+      - service-v2
+      summary: Get localization configuration including supported languages
+      description: Returns localization configuration for the current region, including a map of supported language codes to display names
+      operationId: getLocalizationConfig
+      responses:
+        '200':
+          description: Localization configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocalizationConfig'
+components:
+  schemas:
+    LocalizationConfig:
+      type: object
+      properties:
+        languages:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/Language'
+        locales:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/Locale'
+    Locale:
+      type: object
+      properties:
+        name:
+          type: string
+    Language:
+      type: object
+      properties:
+        name:
+          type: string
+        nativeName:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

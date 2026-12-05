@@ -1,0 +1,151 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Persona API
+tags:
+- name: Persona
+paths:
+  /api/v2/personas:
+    get:
+      tags:
+      - Persona
+      summary: Get all personas with their categories and descriptions
+      description: 'Gets a list of all available personas with their categories and descriptions
+
+
+        Optional Query Parameters:
+
+        showInternal: Boolean value indicating whether to also return internal personas. Defaults to false'
+      operationId: getPersonas
+      parameters:
+      - name: showInternal
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: locale
+        in: query
+        schema:
+          type: string
+          default: en_US
+      responses:
+        '200':
+          description: List available personas and their categories
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonaDTO'
+components:
+  schemas:
+    PersonaDTO:
+      type: object
+      properties:
+        persona:
+          type: string
+          enum:
+          - APPLICATION_PLATFORM_OWNER
+          - BUSINESS_RELATIONSHIP_MANAGER
+          - CLOUD_COE
+          - SHARED_SERVICES_OPS_LEADS
+          - CORPORATE_FINANCE
+          - IT_FINANCE
+          - IT_STAFF
+          - PORTFOLIO_PROGRAM_PROJECT_AGILE_MANAGER
+          - IT_PRODUCT_SERVICE_OWNER
+          - NON_IT_PRODUCT_SERVICE_OWNER
+          - OPERATIONS_STAFF
+          - OTHER_PERSONA
+          - PARTNER
+          - RISK_OFFICER_CISO_COMPLIANCE_MANAGER
+          - SENIOR_IT_LEADER
+          - TBM_PRACTICE
+          - VENDOR_SUPPLIER_PROCUREMENT_MANAGER
+          - RESOURCE_MANAGER
+          - NONE
+          - UNKNOWN
+          - ACCOUNT_MANAGEMENT
+          - CHANNEL
+          - CS_AGILE
+          - CS_CLOUD_CUSTOMER_SUCCESS
+          - CS_CLOUD_DELIVERY
+          - CS_DELIVERY
+          - CS_DELIVERY_AGILE
+          - CS_EDUCATION_SERVICES
+          - CS_EDUCATION_SUBSCRIPTION
+          - CS_ENTERPRISE_ADVISORY
+          - CS_GLOBAL_SUPPORT
+          - CS_GLOBAL_SUPPORT_AGILE
+          - CS_GLOBAL_SUPPORT_MANAGEMENT
+          - CS_MANAGEMENT
+          - CS_PREMIER_SUCCESS
+          - CS_PREMIER_SUCCESS_MANAGEMENT
+          - CS_SERVICES_EXEC_ADMIN
+          - CS_STANDARD_SUCCESS
+          - CS_STRATEGIC_ADVISORY
+          - CS_SUCCESS_EXEC_ADMIN
+          - DIGITAL_FUEL_CS_SUCCESS_EA
+          - DIGITAL_FUEL_PE_EXEC_ADMIN
+          - FACILITIES
+          - FIELD_SALES
+          - GA_ACCT
+          - GA_EXEC_ADMIN
+          - GA_FINANCE
+          - GA_HR
+          - GA_INFOSEC
+          - GA_LEGAL
+          - GA_RECRUITING
+          - INTERNAL_SERVICE_ACCOUNT
+          - IT_BUSINESS_SERVICES
+          - IT_EXEC_ADMIN
+          - IT_GLOBAL_SHARED_SERVICES
+          - IT_TECHNICAL_SERVICES
+          - MKTG_CORPORATE_COMMUNICATIONS
+          - MKTG_EXEC_ADMIN
+          - MKTG_FIELD_MARKETING
+          - MKTG_GROWTH_MARKETING
+          - MKTG_MARKETING_OPERATIONS
+          - MKTG_PARTNERS
+          - MKTG_TBM_COUNCIL
+          - PE_APPTIO_BI_SHARED_SERVICES
+          - PE_APPTIO_ONE
+          - PE_CLOUDABILITY
+          - PE_CUSTOMER_ENGINEERING
+          - PE_DATA_PRODUCTS
+          - PE_DATA_SCIENCE_DATA_ENGINEERING
+          - PE_EXEC_ADMIN
+          - PE_OPERATIONS
+          - PE_PLANABILITY
+          - PE_PLATFORM
+          - PE_PRODUCT_MANAGEMENT
+          - PE_PRODUCT_MANAGEMENT_AGILE
+          - PE_UX
+          - PRESALES
+          - PRODUCT_MARKETING
+          - PUBLIC_SECTOR_SALES
+          - SALES_DEVELOPMENT
+          - SALES_EXEC_ADMIN
+          - SALES_OPS_ENABLEMENT
+          - TECHNOLOGY_OPERATIONS
+        personaDisplayValue:
+          type: string
+        category:
+          type: string
+          enum:
+          - FINANCE_CONTRACTS_COMPLIANCE
+          - IT_OPERATIONS_CLOUD
+          - OTHER_BUSINESS_ROLES
+          - OTHER
+          - NOT_APPLICABLE
+        categoryDisplayValue:
+          type: string
+        description:
+          type: string
+        isInternal:
+          type: boolean
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

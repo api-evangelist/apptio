@@ -1,0 +1,246 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Application V1 API
+  description: Operations for Applications
+tags:
+- name: application-v1
+  description: Operations for Applications
+paths:
+  /api/applications:
+    get:
+      tags:
+      - application-v1
+      summary: Get all Applications
+      description: 'Gets a list of all Applications
+
+
+        Returns:
+
+        List of all Applications stored in the system
+
+
+        Permissions:
+
+        The logged in user must have the readApplication or manageApplication permission on the Frontdoor environment'
+      operationId: getApplications
+      responses:
+        '200':
+          description: List of Applications visible to the User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '403':
+          description: You do not have the required permissions to perform this operation
+  /api/application:
+    put:
+      tags:
+      - application-v1
+      summary: Update an Application
+      description: 'Updates an Application. Requires Application ID to find the Application to update.
+
+        Any fields that are not specified will not be updated. To clear a field, submit an empty value
+
+
+        JSON Parameters:
+
+        id: (Key) UUID of the Application
+
+        description: A brief description of the Application
+
+        url: The url of the Application
+
+        available: True if this Application is currently available to users, false otherwise
+
+
+        Returns:
+
+        Application object that was updated
+
+
+        Permissions:
+
+        The logged in user must have the manageApplication permission on the Frontdoor environment'
+      operationId: updateApplication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Application'
+        required: true
+      responses:
+        '200':
+          description: Application updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          description: Invalid request data submitted
+        '404':
+          description: Application not found
+        '403':
+          description: You do not have the required permissions to perform this operation
+    post:
+      tags:
+      - application-v1
+      summary: Create an Application
+      description: 'Creates an Application
+
+
+        JSON Parameters:
+
+        name: Name of the Application to be created
+
+        description: (Optional) A brief description of the Application
+
+        applicationType: The ApplicationType of this Application
+
+        url: The url of the Application
+
+        available:(Optional) True if this Application is currently available to users, defaults to true
+
+
+        Returns:
+
+        Application object created
+
+
+        Permissions:
+
+        The logged in user must have the manageApplication permission on the Frontdoor environment'
+      operationId: createApplication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Application'
+        required: true
+      responses:
+        '201':
+          description: Application created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          description: Invalid request data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+    delete:
+      tags:
+      - application-v1
+      summary: Deletes an Application
+      description: 'Deletes an Application, Requires Application ID to find the Application to delete
+
+
+        JSON Parameters:
+
+        id: (Key) UUID of the Application
+
+
+        Constraints:
+
+        Applications cannot be deleted while Customers/Environments are still entitled to it.
+
+
+        Permissions:
+
+        The logged in user must have the manageApplication permission on the Frontdoor environment'
+      operationId: deleteApplication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Application'
+        required: true
+      responses:
+        '204':
+          description: Application deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          description: Invalid request data submitted. Make sure no Customers/Environments are entitled to the Application
+        '404':
+          description: Application not found
+        '403':
+          description: You do not have the required permissions to perform this operation
+  /api/application/{id}:
+    get:
+      tags:
+      - application-v1
+      summary: Get Application by ID
+      description: 'Gets the Application with the specified ID
+
+
+        URL Path Parameters:
+
+        id: UUID of the Application to read
+
+
+        Returns:
+
+        Application object found
+
+
+        Permissions:
+
+        The logged in user must have the readApplication or manageApplication permission on the Frontdoor environment'
+      operationId: getApplication
+      parameters:
+      - name: id
+        in: path
+        description: Application unique identifier
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Requested Application
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          description: Invalid request data submitted
+        '404':
+          description: Application not found
+        '403':
+          description: You do not have the required permissions to perform this operation
+components:
+  schemas:
+    Application:
+      required:
+      - id
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        entitlementExpiration:
+          type: string
+        available:
+          type: boolean
+        applicationType:
+          type: string
+        externalName:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

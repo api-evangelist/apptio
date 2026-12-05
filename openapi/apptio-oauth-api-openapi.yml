@@ -1,0 +1,1183 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio OAuth API
+  description: Operations for OAuth 2.1
+tags:
+- name: OAuth
+  description: Operations for OAuth 2.1
+paths:
+  /api/oauth/authorize:
+    get:
+      tags:
+      - OAuth
+      summary: OAuth 2.1 Authorization Endpoint
+      description: 'Initiates the OAuth 2.1 authorization code flow with PKCE (RFC 7636). Redirects the user to the login page, and upon successful authentication, returns an authorization code via redirect to the client''s registered redirect_uri.
+
+
+        ## Required Parameters
+
+        - **response_type** - Must be ''code''. Indicates the authorization code grant type.
+
+        - **client_id** - The unique identifier (UUID) of the registered OAuth 2.1 client.
+
+        - **redirect_uri** - The URI to redirect to after authorization. Must exactly match one of the client''s registered redirect URIs.
+
+        - **code_challenge** - The PKCE code challenge derived from the code verifier using the S256 method (BASE64URL(SHA256(code_verifier))).
+
+
+        ## Optional Parameters
+
+        - **scope** - Space-delimited list of requested scopes in the format ''scope1 scope2''. If omitted, all OAuth-eligible scopes for the user are presented for approval. This is calculated based on what scopes are allowed in the environments that the user has access to and what roles the user has in those environments.
+
+        - **state** - An opaque value used by the client to maintain state between the request and callback. Recommended for CSRF protection. Returned unchanged in the redirect.
+
+        - **code_challenge_method** - The method used to derive the code challenge. Must be ''S256''. Defaults to ''S256'' if not provided.
+
+
+        ## Permissions
+
+        - Logged in user must have useOAuth or manageOAuth
+
+        - If the client is a USER_CLIENT, the logged in user must be the user that created it. The redirect URIs, grant types and PKCE settings of a USER_CLIENT are its parent''s.'
+      operationId: authorize
+      parameters:
+      - name: response_type
+        in: query
+        schema:
+          type: string
+      - name: client_id
+        in: query
+        schema:
+          type: string
+      - name: redirect_uri
+        in: query
+        schema:
+          type: string
+      - name: scope
+        in: query
+        schema:
+          type: string
+      - name: state
+        in: query
+        schema:
+          type: string
+      - name: code_challenge
+        in: query
+        schema:
+          type: string
+      - name: code_challenge_method
+        in: query
+        schema:
+          type: string
+      responses:
+        '302':
+          description: Redirect with authorization code
+        '400':
+          description: Invalid request parameters
+        '401':
+          description: Token expired or invalid
+  /api/oauth/client/{clientId}/secret:
+    get:
+      tags:
+      - OAuth
+      summary: List secret metadata for an OAuth 2.1 client
+      description: 'Returns metadata (id, created_by, created_date) for all active secrets of the given confidential OAuth client. The client must belong to the current user''s domain.
+
+
+        ## Required Parameters
+
+        - **clientId** (path) - The UUID of the OAuth client.
+
+
+        ## Permissions
+
+        - useOAuth permission: only for a USER_CLIENT the caller created
+
+        - manageOAuth permission: for a USER_CLIENT the caller created and for any DOMAIN_CLIENT or DOMAIN_WITH_USER_CLIENT_ALLOWED client in the caller''s domain'
+      operationId: listOauthClientSecretsMetadata
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Secret metadata returned
+        '400':
+          description: Client not found
+        '401':
+          description: Token expired or invalid
+        '403':
+          description: Not authorized to read secrets for this client
+    post:
+      tags:
+      - OAuth
+      summary: Create a new secret for an OAuth 2.1 client
+      description: 'Creates a new secret for the given confidential OAuth client for key rotation. A client may have at most 2 active secrets simultaneously. The plaintext secret is returned only at creation time and cannot be retrieved again. Delete the older secret once the new one is deployed to complete rotation.
+
+
+        ## Required Parameters
+
+        - **clientId** (path) - The UUID of the OAuth client.
+
+
+        ## Permissions
+
+        - useOAuth permission: only for a USER_CLIENT the caller created
+
+        - manageOAuth permission: for a USER_CLIENT the caller created and for any DOMAIN_CLIENT or DOMAIN_WITH_USER_CLIENT_ALLOWED client in the caller''s domain'
+      operationId: createOauthClientSecret
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '201':
+          description: Secret created
+        '400':
+          description: Client not found, not confidential, or already has 2 secrets
+        '401':
+          description: Token expired or invalid
+        '403':
+          description: Not authorized to create a secret for this client
+  /api/oauth/client/domainrole:
+    post:
+      tags:
+      - OAuth
+      summary: Create domain-level role mappings for an OAuth client credentials grant
+      description: 'Associates roles with an OAuth 2.1 client at the domain level. These roles define what the client is permitted to do within the domain. Currently only SCIM use case supported.
+
+
+        ## Required Parameters
+
+        - **oauthClientId** (body) - The UUID of the OAuth client.
+
+        - **roles** (body) - Set of role names to associate with the client.
+
+
+        ## Permissions
+
+        - Requires manageOAuth permission
+
+        - The client must be in the caller''s own domain, including for Apptio internal users'
+      operationId: createOauthClientDomainRole
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OauthClientDomainRole'
+        required: true
+      responses:
+        '201':
+          description: Domain roles created
+        '400':
+          description: Invalid request or client not found
+        '401':
+          description: Token expired or invalid
+  /api/oauth/client/{clientId}:
+    put:
+      tags:
+      - OAuth
+      summary: Update an OAuth 2.1 client
+      description: 'Updates the OAuth 2.1 client for the given client_id. All mutable fields can be updated in a single request.
+
+
+        ## Required Parameters
+
+        - **clientId** (path) - The UUID of the OAuth client to update.
+
+        - **client_name** (body) - The updated human-readable name for the client application.
+
+
+        ## Optional Parameters
+
+        - **redirect_uris** (body) - Updated set of allowed redirect URIs, which follow the same rules as when registering.
+
+        - **grant_types** (body) - Updated set of grant types the client is authorized to use. Only ''authorization_code'' supported.
+
+        - **token_endpoint_auth_method** (body) - Updated authentication method for the token endpoint.
+
+        - **response_types** (body) - Updated set of response types. Only ''code'' supported.
+
+        - **require_pkce** (body) - Whether PKCE is required for this client. Only ''true'' supported.
+
+        - **pkce_code_challenge** (body) - Updated PKCE code challenge value. Only ''S256'' supported.
+
+        - **disabled** (body) - Whether the client should be disabled.
+
+        - **client_type** (body) - A DOMAIN_CLIENT can be changed to DOMAIN_WITH_USER_CLIENT_ALLOWED and the other way around. Changing a DOMAIN_WITH_USER_CLIENT_ALLOWED client to a DOMAIN_CLIENT also deletes all of its USER_CLIENTs, along with their secrets, tokens and authorizations. Nothing can be changed to a USER_CLIENT, the client_type of a USER_CLIENT cannot be changed, and a client_credentials client can only be a DOMAIN_CLIENT. oauth_client_config_parent_id is only allowed for a USER_CLIENT.
+
+
+        ## USER_CLIENT
+
+        Only the client_name of a USER_CLIENT can be updated; the other fields come from its parent and must be omitted. client_type and oauth_client_config_parent_id may be repeated but not changed. The response is the same as for registration: the USER_CLIENT''s own client_id and client_name, and the parent''s configuration.
+
+
+        ## Permissions
+
+        - useOAuth permission: only for a USER_CLIENT the caller created
+
+        - manageOAuth permission: any client (DOMAIN_CLIENT, DOMAIN_WITH_USER_CLIENT_ALLOWED or USER_CLIENT) in the domain the caller has manageOAuth on (on the Frontdoor environment or on an environment of that domain), whether or not the caller created it. The client does not have to be in the caller''s own domain.'
+      operationId: updateOauthClient
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OauthClientRegistrationRequest'
+        required: true
+      responses:
+        '200':
+          description: Client updated
+        '400':
+          description: Invalid request or client not found
+        '401':
+          description: Token expired or invalid
+        '403':
+          description: Not authorized to update this client
+    delete:
+      tags:
+      - OAuth
+      summary: Delete an OAuth 2.1 client
+      description: 'Deletes the OAuth 2.1 client for the given client_id.This also removes all associated redirect URIs, grant types, and environment users. Deleting a DOMAIN_WITH_USER_CLIENT_ALLOWED client also deletes all of its USER_CLIENTs, along with their secrets, tokens and authorizations.
+
+
+        ## Required Parameters
+
+        - **clientId** (path) - The UUID of the OAuth client to delete. The caller needs manageOAuth on the client''s domain (see Permissions).
+
+
+        ## Optional Parameters
+
+        - None.
+
+
+        ## Permissions
+
+        - useOAuth permission: only for a USER_CLIENT the caller created
+
+        - manageOAuth permission: any client (DOMAIN_CLIENT, DOMAIN_WITH_USER_CLIENT_ALLOWED or USER_CLIENT) in the domain the caller has manageOAuth on (on the Frontdoor environment or on an environment of that domain), whether or not the caller created it. The client does not have to be in the caller''s own domain.'
+      operationId: deleteOauthClient
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Client deleted
+        '400':
+          description: Client not found
+        '401':
+          description: Token expired or invalid
+        '403':
+          description: Not authorized to delete this client
+  /api/oauth/client/{clientId}/secret/{secretId}:
+    delete:
+      tags:
+      - OAuth
+      summary: Delete a specific secret for an OAuth 2.1 client
+      description: 'Deletes the specified secret from the given OAuth client. Used to complete key rotation after the new secret has been deployed. The client must belong to the current user''s domain.
+
+
+        ## Required Parameters
+
+        - **clientId** (path) - The UUID of the OAuth client.
+
+        - **secretId** (path) - The UUID of the secret to delete.
+
+
+        ## Permissions
+
+        - useOAuth permission: only for a USER_CLIENT the caller created
+
+        - manageOAuth permission: for a USER_CLIENT the caller created and for any DOMAIN_CLIENT or DOMAIN_WITH_USER_CLIENT_ALLOWED client in the caller''s domain'
+      operationId: deleteOauthClientSecret
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: secretId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Secret deleted
+        '400':
+          description: Client not found
+        '404':
+          description: Secret not found
+        '401':
+          description: Token expired or invalid
+        '403':
+          description: Not authorized to delete a secret for this client
+  /api/oauth/client/{clientId}/domainrole:
+    get:
+      tags:
+      - OAuth
+      summary: Get domain-level role mappings for an OAuth client credentials grant
+      description: 'Returns all roles associated with an OAuth 2.1 client at the domain level. Currently only SCIM use case supported.
+
+
+        ## Required Parameters
+
+        - **clientId** (path) - The UUID of the OAuth client.
+
+
+        ## Permissions
+
+        - Requires useOAuth or manageOAuth permission'
+      operationId: getOauthClientDomainRole
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Domain roles returned
+        '400':
+          description: Client not found
+        '401':
+          description: Token expired or invalid
+    put:
+      tags:
+      - OAuth
+      summary: Update domain-level role mappings for an OAuth client credentials grant
+      description: 'Replaces all roles associated with an OAuth 2.1 client at the domain level with the provided set of roles. Currently only SCIM use case supported.
+
+
+        ## Required Parameters
+
+        - **clientId** (path) - The UUID of the OAuth client.
+
+        - **roles** (body) - The new set of role names to associate with the client.
+
+
+        ## Permissions
+
+        - Requires manageOAuth permission
+
+        - The client must be in the caller''s own domain, including for Apptio internal users'
+      operationId: updateOauthClientDomainRole
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OauthClientDomainRole'
+        required: true
+      responses:
+        '200':
+          description: Domain roles updated
+        '400':
+          description: Invalid request or client not found
+        '401':
+          description: Token expired or invalid
+    delete:
+      tags:
+      - OAuth
+      summary: Delete all domain-level role mappings for an OAuth client credentials grant
+      description: 'Removes all roles associated with an OAuth 2.1 client at the domain level. Currently only SCIM use case supported.
+
+
+        ## Required Parameters
+
+        - **clientId** (path) - The UUID of the OAuth client.
+
+
+        ## Permissions
+
+        - Requires manageOAuth permission
+
+        - The client must be in the caller''s own domain, including for Apptio internal users'
+      operationId: deleteOauthClientDomainRole
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Domain roles deleted
+        '400':
+          description: Client not found
+        '401':
+          description: Token expired or invalid
+  /api/oauth/authorizationcode/{domain}:
+    get:
+      tags:
+      - OAuth
+      summary: Get all OAuth 2.1 authorization-code clients for a specified domain (apptian…
+      description: 'Returns all OAuth 2.1 clients with authorization-code grant types registered under the specified domain. This endpoint excludes client_credentials clients. By default only DOMAIN_CLIENT and DOMAIN_WITH_USER_CLIENT_ALLOWED clients are returned; USER_CLIENTs are excluded unless client_type=USER_CLIENT is passed.
+
+
+        ## Required Parameters
+
+        - **domain** (path) - The name or UUID of the domain to look up.
+
+
+        ## Optional Parameters
+
+        - **client_type** (query) - Only return clients of this type: DOMAIN_CLIENT, DOMAIN_WITH_USER_CLIENT_ALLOWED or USER_CLIENT. Repeat the parameter to return more than one type, e.g. client_type=USER_CLIENT&client_type=DOMAIN_CLIENT. Defaults to DOMAIN_CLIENT and DOMAIN_WITH_USER_CLIENT_ALLOWED.
+
+        - **created_by** (query) - Only return clients created by this user (login). Repeat the parameter to return the clients of more than one user. Combined with client_type, a client has to match both. Matching ignores case.
+
+
+        ## Permissions
+
+        - Requires useOAuth or manageOAuth permission and must be an Apptio internal user'
+      operationId: getOauthAuthorizationCodeClientsForDomain
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: client_type
+        in: query
+        schema:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+      - name: created_by
+        in: query
+        schema:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+      responses:
+        '200':
+          description: Clients returned
+        '400':
+          description: Unknown client_type
+        '401':
+          description: Token expired or invalid
+        '403':
+          description: Not authorized
+        '404':
+          description: Domain not found
+  /api/oauth/clientcredentials:
+    get:
+      tags:
+      - OAuth
+      summary: Get all OAuth 2.1 client_credentials clients for the current user
+      description: 'Returns all OAuth 2.1 clients with client_credentials grant type registered under the authenticated user''s domain. This endpoint only applies to clients using the client_credentials grant type and currently only supports the SCIM use case.
+
+
+        ## Permissions
+
+        - Requires useOAuth or manageOAuth permission'
+      operationId: getOauthClientCredentialsClients
+      responses:
+        '200':
+          description: Clients returned
+        '401':
+          description: Token expired or invalid
+  /api/oauth/clientcredentials/{domain}:
+    get:
+      tags:
+      - OAuth
+      summary: Get all OAuth 2.1 client_credentials clients for a specified domain (apptian…
+      description: 'Returns all OAuth 2.1 clients with client_credentials grant type registered under the specified domain. This endpoint only applies to clients using the client_credentials grant type and currently only supports the SCIM use case.
+
+
+        ## Required Parameters
+
+        - **domain** (path) - The name or UUID of the domain to look up.
+
+
+        ## Permissions
+
+        - Requires useOAuth or manageOAuth permission and must be an Apptio internal user'
+      operationId: getOauthClientCredentialsClientsForDomain
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Clients returned
+        '401':
+          description: Token expired or invalid
+        '403':
+          description: Not authorized
+        '404':
+          description: Domain not found
+  /api/oauth/client:
+    get:
+      tags:
+      - OAuth
+      summary: Get all OAuth 2.1 clients for the current user
+      description: 'Returns all OAuth 2.1 clients registered under the authenticated user''s domain. By default only DOMAIN_CLIENT and DOMAIN_WITH_USER_CLIENT_ALLOWED clients are returned; USER_CLIENTs are excluded unless client_type=USER_CLIENT is passed.
+
+
+        ## Required Parameters
+
+        - None. The authenticated user''s identity is derived from the session.
+
+
+        ## Optional Parameters
+
+        - **client_type** (query) - Only return clients of this type: DOMAIN_CLIENT, DOMAIN_WITH_USER_CLIENT_ALLOWED or USER_CLIENT. Repeat the parameter to return more than one type, e.g. client_type=USER_CLIENT&client_type=DOMAIN_CLIENT. Defaults to DOMAIN_CLIENT and DOMAIN_WITH_USER_CLIENT_ALLOWED.
+
+        - **created_by** (query) - Only return clients created by this user (login). Repeat the parameter to return the clients of more than one user. Combined with client_type, a client has to match both. Matching ignores case.
+
+
+        ## Permissions
+
+        - Requires useOAuth or manageOAuth permission
+
+        - With only useOAuth permission, USER_CLIENTs are limited to the ones created by the caller'
+      operationId: getOauthClients
+      parameters:
+      - name: client_type
+        in: query
+        schema:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+      - name: created_by
+        in: query
+        schema:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+      responses:
+        '200':
+          description: Clients returned
+        '400':
+          description: Unknown client_type
+        '401':
+          description: Token expired or invalid
+  /api/oauth/client/userClients/user/{userIdOrLogin}:
+    get:
+      tags:
+      - OAuth
+      summary: Get OAuth user clients by user login or ID
+      description: 'Returns all USER_CLIENT OAuth clients owned by the supplied user in the authenticated user''s domain. Each USER_CLIENT has its own client_id, client_name, client_type, created_by, oauth_client_config_parent_id and client_id_issued_at; the other fields (redirect_uris, grant_types, token_endpoint_auth_method, require_pkce, pkce_code_challenge, disabled) are its parent''s values. A USER_CLIENT without a valid parent is left out.
+
+
+        ## Required Parameters
+
+        - **userIdOrLogin** (path) - The owning user''s login or UUID. Must be a user in the caller''s domain unless called by an Apptian. Service identities are not supported.
+
+
+        ## Permissions
+
+        - Requires useOAuth permission'
+      operationId: getUserClientsByUser
+      parameters:
+      - name: userIdOrLogin
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: User clients returned
+        '401':
+          description: Token expired or invalid
+        '404':
+          description: User not found
+  /api/oauth/client/userClients/parent/{parentClientId}:
+    get:
+      tags:
+      - OAuth
+      summary: Get OAuth user clients for a given domain client with user clients allowed
+      description: 'Returns all user OAuth clients in the authenticated user''s domain whose oauth_client_config_parent_id matches the supplied parent client ID. Each USER_CLIENT has its own client_id, client_name, client_type, created_by, oauth_client_config_parent_id and client_id_issued_at; the other fields (redirect_uris, grant_types, token_endpoint_auth_method, require_pkce, pkce_code_challenge, disabled) are the parent''s values.
+
+
+        ## Required Parameters
+
+        - **parentClientId** (path) - The parent OAuth client UUID. Must be a DOMAIN_WITH_USER_CLIENT_ALLOWED client in the caller''s domain (Apptians may use a client in any domain).
+
+
+        ## Permissions
+
+        - Requires manageOAuth permission'
+      operationId: getUserClientsByParent
+      parameters:
+      - name: parentClientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Client configurations returned
+        '400':
+          description: Parent client not found or not a DOMAIN_WITH_USER_CLIENT_ALLOWED client
+        '401':
+          description: Token expired or invalid
+  /api/oauth/client/useraccess:
+    get:
+      tags:
+      - OAuth
+      summary: Get all OAuth 2.1 clients the current user has granted access to
+      description: 'Returns all OAuth 2.1 clients that the currently authenticated user has authorized, grouped by client. Each entry includes the client name and id as well as any active authorizationsand their scopes.
+
+
+        ## Permissions
+
+        - Requires useOAuth or manageOAuth permission'
+      operationId: getUserOAuthClientAccess
+      responses:
+        '200':
+          description: User access returned
+        '401':
+          description: Token expired or invalid
+  /api/oauth/isOAuthAllowed:
+    get:
+      tags:
+      - OAuth
+      summary: Check if Frontdoor instance supports OAuth
+      operationId: isOAuthAllowed
+      responses:
+        '200':
+          description: Successfully checked
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /api/oauth/isOAuthAllowed/{domainName}:
+    get:
+      tags:
+      - OAuth
+      summary: Check if OAuth is allowed for a domain
+      description: Checks whether OAuth is enabled and allowed for the specified domain.
+      operationId: isOAuthAllowedForDomain
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successfully checked
+          content:
+            application/json:
+              schema:
+                type: boolean
+  /api/oauth/register:
+    post:
+      tags:
+      - OAuth
+      summary: Register a new OAuth 2.1 client
+      description: 'Registers a new OAuth 2.1 client for the authenticated user''s domain, or for the domain given in the optional **domain** query parameter. Returns the client credentials including the client_id and client_secret (if applicable), along with the client_type, the created_by login of the user that created the client and, if the client has one, the oauth_client_config_parent_id.
+
+
+        ## Required Parameters for the authorization code flow.
+
+        - **client_name** - A human-readable name for the client application. Required for every client_type.
+
+        - **redirect_uris** - Set of allowed redirect URIs for the authorization code flow. Each must be an absolute URI with a host, use https (http for a loopback host such as 127.0.0.1), and have no user info or fragment.
+
+
+        ## Optional Parameters
+
+        - **grant_types** - Set of grant types the client is authorized to use (e.g., ''authorization_code'', ''client_credentials''). Only ''authorization_code'' supported.
+
+        - **token_endpoint_auth_method** - Authentication method for the token endpoint (e.g., ''client_secret_basic'', ''client_secret_post'').
+
+        - **response_types** - Set of response types the client expects (e.g., ''code''). Only ''code'' supported.
+
+        - **require_pkce** - Whether PKCE is required for this client. Defaults to true per OAuth 2.1. Defaults to ''true'' if not provided. For token_endpoint_auth_method none PKCE is required, otherwise optional.
+
+        - **pkce_code_challenge** - The PKCE code challenge value. Only ''S256'' supported.
+
+        - **disabled** - Whether the client should be created in a disabled state. Defaults to false.
+
+        - **client_type** - One of DOMAIN_CLIENT, DOMAIN_WITH_USER_CLIENT_ALLOWED or USER_CLIENT. Defaults to DOMAIN_CLIENT. A client with the client_credentials grant type must be a DOMAIN_CLIENT.
+
+        - **oauth_client_config_parent_id** - UUID of the DOMAIN_WITH_USER_CLIENT_ALLOWED client a USER_CLIENT is based on. Required for USER_CLIENT and not allowed for DOMAIN_CLIENT or DOMAIN_WITH_USER_CLIENT_ALLOWED.
+
+
+        ## USER_CLIENT
+
+        A USER_CLIENT only takes client_type, client_name and oauth_client_config_parent_id; every other field must be omitted. The parent must exist in the caller''s domain, be a DOMAIN_WITH_USER_CLIENT_ALLOWED client, and must not have the client_credentials grant type. The token endpoint auth method is not stored on the USER_CLIENT; it comes from the parent. The response contains the USER_CLIENT''s own client_id, client_name, client_type, created_by, oauth_client_config_parent_id and client_id_issued_at; the other fields (redirect_uris, grant_types, token_endpoint_auth_method, require_pkce, pkce_code_challenge, disabled) are the parent''s values. A USER_CLIENT has no disabled state of its own: it is disabled exactly when its parent is. A client_secret is generated for the USER_CLIENT unless the parent''s token_endpoint_auth_method is ''none''.
+
+
+        ## DOMAIN_WITH_USER_CLIENT_ALLOWED
+
+        A DOMAIN_WITH_USER_CLIENT_ALLOWED client is a domain client that USER_CLIENTs can be based on. Like a DOMAIN_CLIENT it gets its own client_secret unless its token_endpoint_auth_method is ''none''. Its USER_CLIENTs get their own secrets.
+
+
+        ## Permissions
+
+        - DOMAIN_CLIENT (the default) and DOMAIN_WITH_USER_CLIENT_ALLOWED require manageOAuth permission
+
+        - USER_CLIENT requires useOAuth or manageOAuth permission
+
+        - Creating a client in a domain other than the caller''s (**domain** query parameter) requires manageOAuth on that domain. A USER_CLIENT can only be created in the caller''s own domain. A domain that does not exist is reported as 404.'
+      operationId: registerOauthClient
+      parameters:
+      - name: domain
+        in: query
+        description: ID of the domain to create the client in. Defaults to the caller's domain. For another domain the caller needs manageOAuth on that domain. Not allowed for USER_CLIENT.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OauthClientRegistrationRequest'
+        required: true
+      responses:
+        '201':
+          description: Client registered successfully
+        '400':
+          description: Invalid registration request
+        '401':
+          description: Token expired or invalid
+        '403':
+          description: Not authorized to register this client_type
+  /api/oauth/client/{clientId}/useraccess:
+    delete:
+      tags:
+      - OAuth
+      summary: Revoke the given OAuth client's access to the current user
+      description: 'Deletes all authorization codes, access tokens, and refresh tokens for the current user and the specified OAuth client.
+
+
+        ## Required Parameters
+
+        - **clientId** (path) - The UUID of the OAuth client to revoke access for.
+
+
+        ## Permissions
+
+        - Requires useOAuth or manageOAuth permission'
+      operationId: revokeUserOAuthClientAccess
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Access revoked
+        '400':
+          description: Client not found
+        '401':
+          description: Token expired or invalid
+  /api/oauth/validateConfiguration:
+    get:
+      tags:
+      - OAuth
+      summary: Validate the OAuth configuration of a user
+      description: 'Checks that everything a user needs to go through the OAuth authorize flow is in place and reports the result of every check. validConfiguration is true only if all of the checks pass.
+
+
+        ## Checks
+
+        - **validateOAuthEnabledInAtLeastOneEnvironment** - at least one environment in the user''s domain has OAuth enabled.
+
+        - **validateUsersRolesOverlapWithOAuthAllowedRoles** - in at least one environment, the user has a role that is allowed as an OAuth scope there (and manageOAuth or useOAuth on that environment). This is the same check the authorize endpoint makes.
+
+
+        ## Optional Parameters
+
+        - **login** (query) - Login of the user to validate. Defaults to the caller.
+
+
+        ## Permissions
+
+        - Requires manageOAuth permission in the domain of the user that is validated, also when validating the caller
+
+        - useOAuth permission is enough when the caller validates themselves, that is when login is omitted or is the caller''s own login'
+      operationId: validateOAuthConfiguration
+      parameters:
+      - name: login
+        in: query
+        description: Login of the user to validate. Defaults to the caller.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Validation results returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAuthConfigurationValidationResponse'
+        '401':
+          description: Token expired or invalid
+        '403':
+          description: Caller does not have manageOAuth in the domain of the user, or useOAuth when validating themselves
+        '404':
+          description: User not found. Only reported to callers with manageOAuth on the Frontdoor environment; other callers get a 403
+  /api/oauth/environmentrole:
+    post:
+      tags:
+      - OAuth
+      summary: Add a role as an OAuth scope for an environment
+      description: 'Marks a role as available for use as an OAuth 2.1 scope within the specified environment.
+
+
+        ## Required Parameters
+
+        - **environmentId** (body) - The UUID of the environment to add the OAuth scope to.
+
+        - **roleName** (body) - The name of the role to make available as an OAuth scope.
+
+
+        ## Optional Parameters
+
+        - None.
+
+
+        ## Permissions
+
+        - Requires manageOAuth permission.'
+      operationId: createOauthEnvironmentRole
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OauthEnvironmentRole'
+        required: true
+      responses:
+        '201':
+          description: Environment role created
+        '400':
+          description: Invalid request or role already exists as scope
+        '401':
+          description: Not authenticated
+  /api/oauth/environmentrole/{environmentId}/{roleName}:
+    delete:
+      tags:
+      - OAuth
+      summary: Remove a role as an OAuth scope for an environment
+      description: 'Removes a role from the list of available OAuth 2.1 scopes for the specified environment.
+
+
+        ## Required Parameters
+
+        - **environmentId** (path) - The UUID of the environment to remove the OAuth scope from.
+
+        - **roleName** (path) - The name of the role to remove as an OAuth scope.
+
+
+        ## Optional Parameters
+
+        - None.
+
+
+        ## Permissions
+
+        - Requires manageOAuth permission.'
+      operationId: deleteOauthEnvironmentRole
+      parameters:
+      - name: environmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: roleName
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Environment role deleted
+        '400':
+          description: Role not found as scope for environment
+        '401':
+          description: Not authenticated
+  /api/oauth/environmentrole/{environmentId}:
+    get:
+      tags:
+      - OAuth
+      summary: Get all OAuth-scopable roles for an environment
+      description: 'Returns all roles that are available as OAuth 2.1 scopes for the specified environment.
+
+
+        ## Required Parameters
+
+        - **environmentId** (path) - The UUID of the environment to retrieve OAuth-scopable roles for.
+
+
+        ## Optional Parameters
+
+        - None.
+
+
+        ## Permissions
+
+        - Requires manageOAuth permission.'
+      operationId: getOauthEnvironmentRoles
+      parameters:
+      - name: environmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Roles returned
+        '401':
+          description: Not authenticated
+  /api/oauth/introspect:
+    post:
+      tags:
+      - OAuth
+      summary: OAuth 2.0 Token Introspection (RFC 7662)
+      description: 'Introspects an OAuth 2.0 token to determine whether it is currently active. Returns metadata about the token including scope, client_id, token_type, and expiration.
+
+
+        ## Authentication
+
+        This endpoint supports two authentication methods:
+
+        - **Session-based**: A valid Frontdoor session (cookie or Bearer token). Only internal users (Apptians, service accounts, service users) are permitted to introspect via session. External (customer domain) users will receive a 401 response.
+
+        - **OAuth Client Basic Auth**: HTTP Basic authentication with client_id as username and client_secret as password (Authorization: Basic base64(client_id:client_secret)). When using Basic auth, the client may only introspect tokens that belong to itself. Attempting to introspect a token issued to a different client will return active=false.
+
+
+        ## Required Parameters
+
+        - **token** (form) - The token string to introspect.
+
+
+        ## Optional Parameters
+
+        - **token_type_hint** (form) - A hint about the type of the token. Accepted values: ''access_token'', ''refresh_token''. If not provided, defaults to ''access_token''. If the token is not found as an access token and no hint was provided, the endpoint will also attempt to resolve it as a refresh token.
+
+
+        ## Response Behavior
+
+        - A valid, active token returns active=true along with scope, client_id, token_type, and exp.
+
+        - An invalid, expired, revoked, or unrecognized token returns active=false.
+
+        - A missing or blank token parameter returns active=false.'
+      operationId: introspectOauthToken
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                token_type_hint:
+                  type: string
+      responses:
+        '200':
+          description: Introspection response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OauthTokenIntrospectionResponse'
+        '401':
+          description: Invalid or missing authentication credentials
+        '400':
+          description: Invalid request
+  /api/oauth/token:
+    post:
+      tags:
+      - OAuth
+      summary: OAuth 2.1 Token Endpoint
+      description: 'Issues an access token using the authorization_code grant type. The client authenticates via HTTP Basic (Authorization: Basic base64(client_id:client_secret)) or by including client_id and client_secret in the request body.
+
+
+        ## Required Parameters
+
+        - **grant_type** (form) - Must be ''authorization_code''.
+
+        - **code** (form) - The authorization code received from the authorize endpoint.
+
+        - **redirect_uri** (form) - The redirect URI that was used in the authorization request. Must match exactly.
+
+        - **code_verifier** (form) - The PKCE code verifier corresponding to the code_challenge sent during authorization.
+
+        - **client_id** - The UUID of the OAuth client. Provided via Basic auth header or form body.
+
+
+        ## Optional Parameters
+
+        - **client_secret** - The client secret. Required for confidential clients. Provided via Basic auth header or form body.
+
+        - **scope** (form) - Space-delimited list of scopes to request. If omitted, uses the scopes approved during authorization.
+
+
+        ## Permissions
+
+        - Requires useOAuth or manageOAuth permission.
+
+        - A USER_CLIENT uses the grant types and PKCE settings of its parent client.'
+      operationId: tokenGrant
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                grant_type:
+                  type: string
+                code:
+                  type: string
+                refresh_token:
+                  type: string
+                scope:
+                  type: string
+                redirect_uri:
+                  type: string
+                code_verifier:
+                  type: string
+                client_id:
+                  type: string
+                client_secret:
+                  type: string
+      responses:
+        '200':
+          description: Access token issued
+        '400':
+          description: Invalid request or unsupported grant type
+        '401':
+          description: Invalid client credentials
+components:
+  schemas:
+    OauthClientRegistrationRequest:
+      required:
+      - client_name
+      type: object
+      properties:
+        client_name:
+          type: string
+        redirect_uris:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        grant_types:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        token_endpoint_auth_method:
+          type: string
+        response_types:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        require_pkce:
+          type: boolean
+        pkce_code_challenge:
+          type: string
+        disabled:
+          type: boolean
+        client_type:
+          type: string
+        oauth_client_config_parent_id:
+          type: string
+          format: uuid
+    OauthClientDomainRole:
+      required:
+      - oauthClientId
+      - roles
+      type: object
+      properties:
+        oauthClientId:
+          type: string
+          format: uuid
+        roles:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    OauthEnvironmentRole:
+      required:
+      - environmentId
+      - roleName
+      type: object
+      properties:
+        environmentId:
+          type: string
+          format: uuid
+        roleName:
+          type: string
+    OAuthValidationResult:
+      type: object
+      properties:
+        validationCriterion:
+          type: string
+        validationResult:
+          type: boolean
+        validationResultMessage:
+          type: string
+    OAuthConfigurationValidationResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OAuthValidationResult'
+        validConfiguration:
+          type: boolean
+    OauthTokenIntrospectionResponse:
+      type: object
+      properties:
+        active:
+          type: boolean
+        scope:
+          type: string
+        client_id:
+          type: string
+        token_type:
+          type: string
+        exp:
+          type: integer
+          format: int64
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

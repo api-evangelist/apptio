@@ -1,0 +1,347 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Applicationtype V1 API
+  description: Operations for ApplicationTypes
+tags:
+- name: applicationtype-v1
+  description: Operations for ApplicationTypes
+paths:
+  /api/applicationtypes:
+    get:
+      tags:
+      - applicationtype-v1
+      summary: Get all ApplicationTypes
+      description: 'Gets a list of ApplicationTypes visible to the logged in User.
+
+
+        Returns:
+
+        List of ApplicationTypes visible to logged in User.
+
+
+        Permissions:
+
+        No permissions are needed to READ ApplicationTypes. If the logged in User is internal, all ApplicationTypes can be READ. Otherwise, only external ApplicationTypes can be READ.'
+      operationId: getApplicationTypes
+      responses:
+        '200':
+          description: List all visible ApplicationTypes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationType'
+  /api/applicationtype:
+    put:
+      tags:
+      - applicationtype-v1
+      summary: Update an ApplicationType
+      description: 'Updates an ApplicationType with the specified name. Requires ApplicationType name to find ApplicationType to update.
+
+        Any optional fields that are not specified will not be updated. To clear a field, submit an empty value.
+
+
+        JSON Parameters:
+
+        name: (Key) Name of the ApplicationType
+
+        tileGroup: (Required) String to specify the tile group the application will appear under on the frontdoor landing page. Accepted values are ''DATA_INSIGHTS'', ''APPTIO_ONE'', ''CLOUDABILITY'', ''IBM_APPTIO'', ''TARGET_PROCESS'', and ''MORE''.
+
+        multi: (Optional) Boolean flag to specify if the ApplicationType is multitenant or not.
+
+        cloneable: (Optional) Boolean flag to specify if the ApplicationType is clonable or not.
+
+        externalName: (Optional) External name of the ApplicationType.
+
+        external: (Optional) Boolean flag to specify if the ApplicationType is external or internal
+
+        sequence: (Optional) Integer to specify sequence number of the ApplicationType.
+
+        permissions: (Optional) JSON array of Permission objects.
+
+
+        Returns:
+
+        ApplicationType object that was updated
+
+
+        Permissions:
+
+        To update a ApplicationType, the logged in User must have Frontdoor level permissions.
+
+        - manageApplicationType allows for UPDATE of any ApplicationType'
+      operationId: updateApplicationType
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationType'
+        required: true
+      responses:
+        '200':
+          description: ApplicationType Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationType'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: ApplicationType specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    post:
+      tags:
+      - applicationtype-v1
+      summary: Create an ApplicationType
+      description: 'Creates an ApplicationType with the specified name.
+
+
+        JSON Parameters:
+
+        name: Name of the ApplicationType
+
+        tileGroup: (Required) Determines which tile grouping the application will appear under on the frontdoor landing page. Accepted values are ''DATA_INSIGHTS'', ''APPTIO_ONE'', ''CLOUDABILITY'', ''IBM_APPTIO'', ''TARGET_PROCESS'', and ''MORE''
+
+        externalName: (Optional) External name of the ApplicationType. Defaults to name of the ApplicationType
+
+        external: (Optional) Boolean flag to specify if the ApplicationType is external or internal. Defaults to false
+
+        sequence: (Optional) Integer to specify sequence number of the ApplicationType. Defaults to zero
+
+        permissions: (Optional) JSON array of Permission objects. Defaults to an empty array of Permissions
+
+
+        Returns:
+
+        ApplicationType object that was created
+
+
+        Constraints:
+
+        ApplicationType names must be unique
+
+
+        Permissions:
+
+        To create a ApplicationType, the logged in User must have Frontdoor level permissions.
+
+        - manageApplicationType allows for CREATE of any ApplicationType'
+      operationId: createApplicationType
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationType'
+        required: true
+      responses:
+        '201':
+          description: ApplicationType created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationType'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    delete:
+      tags:
+      - applicationtype-v1
+      summary: Delete an ApplicationType
+      description: 'Deletes an ApplicationType. Requires the name of the ApplicationType to delete.
+
+
+        JSON Parameters:
+
+        name: (Key) Name of the ApplicationType
+
+
+        Constraints:
+
+        ApplicationType to be deleted must not be used for any Applications.
+
+
+        Permissions:
+
+        To delete a ApplicationType, the logged in User must have Frontdoor level permissions.
+
+        - manageApplicationType allows for DELETE of any ApplicationType'
+      operationId: deleteApplicationType
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationType'
+        required: true
+      responses:
+        '204':
+          description: ApplicationType deleted
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: ApplicationType specified does not exist
+  /api/applicationtype/{id}:
+    get:
+      tags:
+      - applicationtype-v1
+      summary: Get ApplicationType by Name
+      description: 'Gets the ApplicationType with the specified name.
+
+
+        URL Path Parameters:
+
+        name: Name of the ApplicationType to retrieve
+
+
+        Returns:
+
+        ApplicationType object found
+
+
+        Permissions:
+
+        No permissions are needed to READ ApplicationType. If the logged in User is internal, all ApplicationTypes can be READ. Otherwise, only external ApplicationTypes can be READ.'
+      operationId: getApplicationType
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Requested ApplicationType
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationType'
+        '404':
+          description: Requested ApplicationType NOT found
+components:
+  schemas:
+    Feature:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    ApplicationType:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        features:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Feature'
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        external:
+          type: boolean
+        sequence:
+          type: integer
+          format: int32
+        externalName:
+          type: string
+        jiraUrl:
+          type: string
+        ssoGroups:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        roles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        tileGroup:
+          type: string
+    Role:
+      required:
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        external:
+          type: boolean
+        grantable_by:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        role_filtering:
+          type: string
+        roleAlwaysShown:
+          type: boolean
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        oauthSupportedScope:
+          type: string
+          enum:
+          - ROLE_ONLY
+          - ROLE_AND_SCOPE
+    Permission:
+      type: object
+      properties:
+        validBefore:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        validFrom:
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        external:
+          type: boolean
+        defaultRoleOnly:
+          type: boolean
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

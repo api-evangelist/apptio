@@ -1,0 +1,68 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Application API
+  description: Operations for Applications
+tags:
+- name: Application
+  description: Operations for Applications
+paths:
+  /api/v2/applications:
+    get:
+      tags:
+      - Application
+      summary: Get all Applications
+      description: 'Gets a list of all Applications
+
+
+        Returns:
+
+        List of all Applications stored in the system
+
+
+        Permissions:
+
+        The logged in user must have the manageApplication permission on the Frontdoor environment'
+      operationId: getApplications_1
+      responses:
+        '200':
+          description: List of Applications visible to the User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '403':
+          description: You do not have the required permissions to perform this operation
+components:
+  schemas:
+    Application:
+      required:
+      - id
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        entitlementExpiration:
+          type: string
+        available:
+          type: boolean
+        applicationType:
+          type: string
+        externalName:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

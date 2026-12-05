@@ -1,0 +1,159 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Versioncompatibility API
+  description: Operations for Version Compatibility
+tags:
+- name: versioncompatibility
+  description: Operations for Version Compatibility
+paths:
+  /api/v2/versioncompatibility/flagshipcontentmappings:
+    get:
+      tags:
+      - versioncompatibility
+      summary: Get all FlagshipContentMappings
+      description: 'Gets all FlagshipContentMappings
+
+
+        Returns:
+
+        List of all FlagshipContentMapping objects'
+      operationId: getAllFlagshipContentMappings
+      responses:
+        '200':
+          description: List all FlagshipContentMapping
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlagshipContentMapping'
+  /api/v2/versioncompatibility/flagshipcontentmapping/{contentVersion}:
+    get:
+      tags:
+      - versioncompatibility
+      summary: Get FlagshipContentMapping by contentVersion
+      description: 'Gets the FlagshipContentMapping with the specified contentVersion.
+
+
+        URL Path Parameters:
+
+        contentVersion: contentVersion of the FlagshipContentMapping to retrieve
+
+
+        Returns:
+
+        FlagshipContentMapping object found'
+      operationId: getFlagshipContentMapping
+      parameters:
+      - name: contentVersion
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Requested FlagshipContentMapping
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlagshipContentMapping'
+        '404':
+          description: Requested FlagshipContentMapping NOT found
+  /api/v2/versioncompatibility/flagshipcontentmapping/search:
+    get:
+      tags:
+      - versioncompatibility
+      summary: Search FlagshipContentMapping
+      description: 'Gets the latest FlagshipContentMapping that is compatible with the given flagship and cds versionThe result depends on the existing ContentVersionMappings in the system.
+
+        Example 1 where max version is not specified:
+
+
+        content_versioncontent_urlmin_flagshipmax_flagshipmin_cdsmax_cds1.0.0url12.010.0
+
+
+        1.0.1url12.010.0
+
+
+        For the above entries if we do a search specifying flagshipVersion 12.0 or higher and cdsVersion 10.0 or higher, then the result will be contentVersion 1.0.1 as it is the latest version.
+
+
+        Example 2 where max version is specified:
+
+
+        content_versioncontent_urlmin_flagshipmax_flagshipmin_cdsmax_cds1.0.0url12.012.110.0
+
+
+        1.0.1url12.012.110.0
+
+
+        For the above entries if we do a search specifying flagshipVersion 12.1 and cdsVersion 10.0, then the result will empty as both content versions are only compatible with flagship versions between 12.0 and 12.1 (includes min_flagship but excludes max_version)
+
+
+        Returns:
+
+        Latest FlagshipContentMapping compatible with the given flagship and cds version
+
+
+        Query Parameters:
+
+        flagshipVersion: flagship version that should be compatible with the content
+
+        cdsVersion: cds version that should be compatible with the content'
+      operationId: searchFlagshipContentMapping
+      parameters:
+      - name: flagshipversion
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: cdsversion
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Latest compatible FlagshipContentMapping
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlagshipContentMapping'
+components:
+  schemas:
+    FlagshipContentMapping:
+      required:
+      - contentUrl
+      - contentVersion
+      - minCdsVersion
+      - minFlagshipVersion
+      type: object
+      properties:
+        contentVersion:
+          type: string
+        contentUrl:
+          type: string
+        minFlagshipVersion:
+          type: string
+        maxFlagshipVersion:
+          type: string
+        minCdsVersion:
+          type: string
+        maxCdsVersion:
+          type: string
+        createDate:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        modifiedDate:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

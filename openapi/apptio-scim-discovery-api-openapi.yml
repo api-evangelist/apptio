@@ -1,0 +1,480 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio SCIM Discovery API
+  description: SCIM 2.0 Discovery
+tags:
+- name: scim-discovery
+  description: SCIM 2.0 Discovery
+paths:
+  /api/scim/{domain}/v2/ServiceProviderConfig:
+    get:
+      tags:
+      - scim-discovery
+      summary: Get SCIM ServiceProviderConfig
+      description: 'Returns the SCIM service provider''s configuration, including which optional capabilities are supported (patch, bulk, filter, etc.).
+
+
+        Reference: RFC 7643 §5, RFC 7644 §4
+
+
+        Permissions:
+
+        No specific permission required.'
+      operationId: getServiceProviderConfig
+      parameters:
+      - name: domain
+        in: path
+        description: Domain identifier for SCIM tenant scoping
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ServiceProviderConfig response
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimServiceProviderConfig'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimServiceProviderConfig'
+        '401':
+          description: Authentication required
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+  /api/scim/{domain}/v2/ResourceTypes/{id}:
+    get:
+      tags:
+      - scim-discovery
+      summary: Get a SCIM ResourceType by ID
+      description: 'Returns a specific resource type definition by its identifier.
+
+
+        URL Path Parameters:
+
+        id: The ResourceType identifier (e.g., ''User'')
+
+
+        Reference: RFC 7643 §6, RFC 7644 §4
+
+
+        Permissions:
+
+        No specific permission required.'
+      operationId: getResourceType
+      parameters:
+      - name: domain
+        in: path
+        description: Domain identifier for SCIM tenant scoping
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        description: ResourceType identifier (e.g., 'User')
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Requested ResourceType
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimResourceType'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimResourceType'
+        '401':
+          description: Authentication required
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+        '404':
+          description: ResourceType not found
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+  /api/scim/{domain}/v2/Schemas/{schemaUri}:
+    get:
+      tags:
+      - scim-discovery
+      summary: Get a SCIM Schema by URI
+      description: 'Returns a specific schema definition by its URI.
+
+
+        URL Path Parameters:
+
+        schemaUri: The schema URI (e.g., ''urn:ietf:params:scim:schemas:core:2.0:User'')
+
+
+        Reference: RFC 7643 §7, RFC 7644 §4
+
+
+        Permissions:
+
+        No specific permission required.'
+      operationId: getSchema
+      parameters:
+      - name: domain
+        in: path
+        description: Domain identifier for SCIM tenant scoping
+        required: true
+        schema:
+          type: string
+      - name: schemaUri
+        in: path
+        description: Schema URI (e.g., 'urn:ietf:params:scim:schemas:core:2.0:User')
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Requested Schema
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimSchema'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimSchema'
+        '401':
+          description: Authentication required
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+        '404':
+          description: Schema not found
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+  /api/scim/{domain}/v2/ResourceTypes:
+    get:
+      tags:
+      - scim-discovery
+      summary: List all SCIM ResourceTypes
+      description: 'Returns all resource types supported by this SCIM service provider.
+
+
+        Reference: RFC 7643 §6, RFC 7644 §4
+
+
+        Permissions:
+
+        No specific permission required.'
+      operationId: listResourceTypes
+      parameters:
+      - name: domain
+        in: path
+        description: Domain identifier for SCIM tenant scoping
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: List of supported ResourceTypes
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimListResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimListResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+  /api/scim/{domain}/v2/Schemas:
+    get:
+      tags:
+      - scim-discovery
+      summary: List all SCIM Schemas
+      description: 'Returns all schemas supported by this SCIM service provider. Only includes attributes that are actually supported by Frontdoor.
+
+
+        Reference: RFC 7643 §7, RFC 7644 §4
+
+
+        Permissions:
+
+        No specific permission required.'
+      operationId: listSchemas
+      parameters:
+      - name: domain
+        in: path
+        description: Domain identifier for SCIM tenant scoping
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: List of supported Schemas
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimListResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimListResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+components:
+  schemas:
+    ChangePasswordConfig:
+      type: object
+      properties:
+        supported:
+          type: boolean
+    EtagConfig:
+      type: object
+      properties:
+        supported:
+          type: boolean
+    ScimResourceType:
+      type: object
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        endpoint:
+          type: string
+        schema:
+          type: string
+        meta:
+          $ref: '#/components/schemas/ScimMeta'
+    PatchConfig:
+      type: object
+      properties:
+        supported:
+          type: boolean
+    ScimSchemaAttribute:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+          - string
+          - boolean
+          - complex
+          - dateTime
+          - integer
+          - decimal
+          - reference
+          - binary
+        multiValued:
+          type: boolean
+        description:
+          type: string
+        required:
+          type: boolean
+        caseExact:
+          type: boolean
+        mutability:
+          type: string
+          enum:
+          - readOnly
+          - readWrite
+          - immutable
+          - writeOnly
+        returned:
+          type: string
+          enum:
+          - always
+          - default
+          - never
+          - request
+        uniqueness:
+          type: string
+          enum:
+          - none
+          - server
+          - global
+        canonicalValues:
+          type: array
+          items:
+            type: string
+        referenceTypes:
+          type: array
+          items:
+            type: string
+    FilterConfig:
+      type: object
+      properties:
+        supported:
+          type: boolean
+        maxResults:
+          type: integer
+          format: int32
+    ScimMeta:
+      type: object
+      properties:
+        resourceType:
+          type: string
+        created:
+          type: string
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+        location:
+          type: string
+    ScimServiceProviderConfig:
+      type: object
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        documentationUri:
+          type: string
+        patch:
+          $ref: '#/components/schemas/PatchConfig'
+        bulk:
+          $ref: '#/components/schemas/BulkConfig'
+        filter:
+          $ref: '#/components/schemas/FilterConfig'
+        changePassword:
+          $ref: '#/components/schemas/ChangePasswordConfig'
+        sort:
+          $ref: '#/components/schemas/SortConfig'
+        etag:
+          $ref: '#/components/schemas/EtagConfig'
+        authenticationSchemes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthenticationScheme'
+        meta:
+          $ref: '#/components/schemas/ScimMeta'
+    SortConfig:
+      type: object
+      properties:
+        supported:
+          type: boolean
+    ScimError:
+      type: object
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        scimType:
+          type: string
+        detail:
+          type: string
+    ScimSchema:
+      type: object
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScimSchemaAttribute'
+        meta:
+          $ref: '#/components/schemas/ScimMeta'
+    BulkConfig:
+      type: object
+      properties:
+        supported:
+          type: boolean
+        maxOperations:
+          type: integer
+          format: int32
+        maxPayloadSize:
+          type: integer
+          format: int32
+    ScimListResponse:
+      type: object
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        totalResults:
+          type: integer
+          format: int32
+        startIndex:
+          type: integer
+          format: int32
+        itemsPerPage:
+          type: integer
+          format: int32
+        Resources:
+          type: array
+          items:
+            type: object
+    AuthenticationScheme:
+      type: object
+      properties:
+        type:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        specUri:
+          type: string
+        documentationUri:
+          type: string
+        primary:
+          type: boolean
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

@@ -1,0 +1,248 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio service identity API
+  description: Operations for service identities
+tags:
+- name: service identity
+  description: Operations for service identities
+paths:
+  /api/v2/serviceidentity/activate:
+    put:
+      tags:
+      - service identity
+      summary: Activate a ServiceIdentity
+      description: 'Activate a ServiceIdentity
+
+
+        JSON Parameters:
+
+        id: id of the ServiceIdentity being activated
+
+        Permissions:
+
+        To UPDATE ServiceIdentities, the logged in user must either have manageRole on the Frontdoor environment or have FDAppEngineer on the Frontdoor environment and be a member of a bluegroup for the service''s application type if one is set.'
+      operationId: activateServiceIdentity
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceIdentity'
+        required: true
+      responses:
+        '200':
+          description: ServiceIdentity activated
+        '404':
+          description: ServiceIdentity specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/serviceidentity:
+    post:
+      tags:
+      - service identity
+      summary: Creates a ServiceIdentity
+      description: 'Creates a ServiceIdentity
+
+
+        Returns:
+
+        ServiceIdentity object created.
+
+
+        JSON Parameters:
+
+        active: (Optional) Boolean flag to specify if the ServiceIdentity is active. Defaults to true
+
+
+        Permissions:
+
+        To CREATE ServiceIdentities, the logged in user must have manageRole on the Frontdoor environment.
+
+        In preprod, the logged in user can instead have FDAppEngineer on the Frontdoor environment but must be a member of a bluegroup for the service''s application type if one is set.'
+      operationId: createServiceIdentity
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceIdentity'
+        required: true
+      responses:
+        '201':
+          description: ServiceIdentity created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceIdentity'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    delete:
+      tags:
+      - service identity
+      summary: Delete a ServiceIdentity
+      description: 'Deletes a ServiceIdentity
+
+
+        JSON Parameters:
+
+        id: id of the ServiceIdentity being deleted
+
+        Permissions:
+
+        To DELETE ServiceIdentities, the logged in user must have manageRole on the Frontdoor environment.
+
+        In preprod, the logged in user can instead have FDAppEngineer on the Frontdoor environment but must be a member of a bluegroup for the service''s application type if one is set.'
+      operationId: deleteServiceIdentity
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceIdentity'
+        required: true
+      responses:
+        '204':
+          description: ServiceIdentity deleted
+        '404':
+          description: ServiceIdentity specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/serviceidentity/deactivate:
+    put:
+      tags:
+      - service identity
+      summary: Deactivate a ServiceIdentity
+      description: 'Deactivate a ServiceIdentity
+
+
+        JSON Parameters:
+
+        id: id of the ServiceIdentity being deactivated
+
+        Permissions:
+
+        To UPDATE ServiceIdentities, the logged in user must either have manageRole on the Frontdoor environment or have FDAppEngineer on the Frontdoor environment and be a member of a bluegroup for the service''s application type if one is set.'
+      operationId: deactivateServiceIdentity
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceIdentity'
+        required: true
+      responses:
+        '200':
+          description: ServiceIdentity deactivated
+        '404':
+          description: ServiceIdentity specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/service/{id}/identities:
+    get:
+      tags:
+      - service identity
+      summary: Get a list of all Identities for a Service
+      description: 'Get a list of all Identities for the specified Service
+
+
+        Returns:
+
+        List of all Identities for the specified Service.
+
+
+        Permissions:
+
+        To READ ServiceIdentities, the logged in user must be an Apptian.'
+      operationId: getIdentitiesForService
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: List of all Identities for the specified Service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceIdentity'
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/serviceidentity/{id}:
+    get:
+      tags:
+      - service identity
+      summary: Get the ServiceIdentity with specified ID
+      description: 'Get the ServiceIdentity with specified ID
+
+
+        URL Path Parameters:
+
+        name: id of the ServiceIdentity to retrieve
+
+
+        Returns:
+
+        ServiceIdentity object found.
+
+
+        Permissions:
+
+        To READ ServiceIdentities, the logged in user must be an Apptian.'
+      operationId: getServiceIdentity
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Requested ServiceIdentity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceIdentity'
+        '404':
+          description: Requested ServiceIdentity NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+components:
+  schemas:
+    ServiceIdentity:
+      required:
+      - id
+      - k8sServiceAccountName
+      - region
+      - serviceId
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        serviceId:
+          type: string
+          format: uuid
+        active:
+          type: boolean
+        k8sServiceAccountName:
+          maxLength: 253
+          minLength: 1
+          type: string
+        bypassInactivityDeactivation:
+          type: boolean
+        lastLogin:
+          type: string
+        region:
+          type: string
+        createdByRules:
+          type: boolean
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

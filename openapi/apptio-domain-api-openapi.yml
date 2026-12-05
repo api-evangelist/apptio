@@ -1,0 +1,718 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Domain API
+  description: Operations for Domains
+tags:
+- name: Domain
+  description: Operations for Domains
+paths:
+  /api/v2/domains:
+    get:
+      tags:
+      - Domain
+      summary: Get all authentication Domains
+      description: 'Gets a list of authentication Domains visible to the logged in User.
+
+
+        Optional Query Parameters:
+
+        canAdminDirectory: Admin type. If set to null or AdminTypeEnum.READ, list of authentication Domains that can be read by the logged in User will be returned. If set to AdminTypeEnum.READ_DEPENDENTS, list of authentication Domains where the logged in User can read the Users will be returned. If set to AdminTypeEnum.WRITE_DEPENDENTS, then only authentication Domains where the logged in User can modify the Users will be returned.
+
+
+        Returns:
+
+        List of authentication Domains visible to logged in User.
+
+
+        Permissions:
+
+        No permissions are needed to READ the logged in User''s own authentication Domain. The user can read other authentication Domains if they have readDomainUsers or manageDomainUsers permission on any environments belonging to the authentication Domains.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of authentication Domains.
+
+        - manageDomain allows for READ of any internal authentication Domain
+
+        - manageDomain and manageExternal allows for READ of any authentication Domain (internal or external)'
+      operationId: getDomains_1
+      parameters:
+      - name: canAdminDirectory
+        in: query
+        schema:
+          type: string
+          default: READ
+      responses:
+        '200':
+          description: List of authentication Domains visible to the User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+  /api/v2/domains/{domainName}/scimgroups/scimmappings:
+    get:
+      tags:
+      - Domain
+      summary: Get the SCIM group to role mappings of a Domain
+      description: 'Gets the mappings that convert SCIM groups into roles on the environments of a Domain. Both role_mapping and fallback_roles are empty when no mappings are stored. SCIM, SCIM groups and SCIM group mappings must be enabled.
+
+
+        Permissions:
+
+        Requires permission to read the Domain.'
+      operationId: getScimGroupMappings
+      parameters:
+      - name: domainName
+        in: path
+        description: Domain identifier
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: SCIM group mappings found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimGroupMappings'
+        '400':
+          description: SCIM group mappings not enabled
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found
+    post:
+      tags:
+      - Domain
+      summary: Create the SCIM group to role mappings of a Domain
+      description: 'Sets the mappings that convert SCIM groups into roles on the environments of a Domain. The request body replaces any existing mappings of the Domain. Either role_mapping or fallback_roles may be omitted or empty, but at least one of them must declare a mapping or a role. Roles may be default roles or custom roles of an environment in the Domain. SCIM, SCIM groups and SCIM group mappings must be enabled.
+
+
+        Permissions:
+
+        Requires the manageSCIMSettings permission on the Domain.'
+      operationId: createScimGroupMappings
+      parameters:
+      - name: domainName
+        in: path
+        description: Domain identifier
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScimGroupMappings'
+        required: true
+      responses:
+        '200':
+          description: SCIM group mappings stored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimGroupMappings'
+        '400':
+          description: Invalid request data submitted, SCIM group mappings not enabled, or a role was not found
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found
+    delete:
+      tags:
+      - Domain
+      summary: Delete the SCIM group to role mappings of a Domain
+      description: 'Removes all SCIM group mappings (role_mapping and fallback_roles) of a Domain. Returns 204 even when the Domain has no mappings. SCIM, SCIM groups and SCIM group mappings must be enabled.
+
+
+        Permissions:
+
+        Requires the manageSCIMSettings permission on the Domain.'
+      operationId: deleteScimGroupMappings
+      parameters:
+      - name: domainName
+        in: path
+        description: Domain identifier
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: SCIM group mappings deleted
+        '400':
+          description: SCIM group mappings not enabled
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found
+  /api/v2/domains/{domainName}/scimgroups:
+    delete:
+      tags:
+      - Domain
+      summary: Delete all SCIM Groups in a domain
+      description: 'Removes every SCIM group (and its memberships) for a domain. This is a custom administrative cleanup for tenants that have stopped using SCIM provisioning; it is NOT part of the SCIM 2.0 spec. Returns 204 even when the domain has no SCIM groups (no-op).
+
+
+        Permissions:
+
+        Requires the manageSCIMSettings permission on the Domain.'
+      operationId: deleteAllScimGroups
+      parameters:
+      - name: domainName
+        in: path
+        description: Domain identifier
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: All SCIM groups deleted successfully
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found
+  /api/v2/export/ssomigration:
+    get:
+      tags:
+      - Domain
+      summary: Export Domain SSO Migration report
+      description: 'Exports a report for tracking migration of domains from legacy sso (pingfed) to IBM Verify. To be used by CS/support to track domains that have pingfed configuration that are no longer in use.
+
+        Returns:
+
+        Domain SSO Migration report
+
+        For each authentication domain that has legacy SSO fields (sso, idp) configured, this report contains:
+
+        - From domain object: Name (string)
+
+        - From domain object: Legacy SSO Enabled (boolean)
+
+        - From domain object: SSO (string)
+
+        - From domain object: IDP (string)
+
+        - Active SSO Config Exists (boolean, whether there is any IBM Verify ssoConfig for this domain that is set to active)
+
+        - Default SSO Config Exists (boolean, whether there is an IBM Verify ssoConfig for this domain that has no usage rules set - ie, sso login flow will use IBM Verify for every user in this domain)
+
+        Permissions:
+
+        The logged-in-user must be an Apptian'
+      operationId: exportDomainSsoMigrationReport
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+        '403':
+          description: You do not have the required permissions to perform this operation
+  /api/v2/domains/partners/{domain}:
+    get:
+      tags:
+      - Domain
+      summary: Get a PageResult of authentication Domains that have the specified Domain as a…
+      description: 'Get a PageResult of authentication Domains that have the specified Domain as a partner..
+
+
+        URL Path Parameters:
+
+        name: Name of the authentication Domain to retrieve Partner Domains for
+
+
+        Returns:
+
+        PageResult of authentication Domain objects
+
+
+        Permissions:
+
+        The user can read Partner Authentication Domains if they have the readDomain, and manageExternal permissions on the Frontdoor Environment or have the MSP Admin role on the MSP Provider environment in the parent domain.'
+      operationId: getDomainsManagedByPartnerDomain
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Requested Partner Domains found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '404':
+          description: Authentication Domain not found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/domains/mspConsumers:
+    get:
+      tags:
+      - Domain
+      summary: Get all MSP Consumers Domains managed by a given MSP Provider domain
+      description: 'Get all MSP Consumers Domains managed by a given MSP Provider domain visible to the logged in User.
+
+
+        Required Query Parameters:
+
+        mspProviderDomainName: Name of the MSP Provider Domain to retrieve MSP Consumer domains for.
+
+
+        Returns:
+
+        List of MSP Consumer Domains managed by the given MSP Provider Domain.
+
+
+        Permissions:
+
+        User must have the manageMspConsumer permission on an environment in the given MSP Provider Domain'
+      operationId: getMspDomains
+      parameters:
+      - name: mspProviderDomainName
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: List of MSP Consumer authentication Domains visible to the User for the given MSP Provider domain.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+  /api/domain/rename:
+    put:
+      tags:
+      - Domain
+      summary: Renames a Domain
+      description: 'Renames a Domain. Requires Domain Name to find Domain to rename and the new Name.
+
+
+        JSON Parameters:
+
+        name: (Key) Name of the Domain
+
+        newName: new name of the Domain
+
+
+        Domain:
+
+        Customer object that has been rename
+
+
+        Permissions:
+
+        To rename a Customer, the logged in User must have Frontdoor level Role FDAdmin or themanageFrontdoorSettings permission on the environment.'
+      operationId: renameDomain
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenameRequest'
+        required: true
+      responses:
+        '200':
+          description: Domain updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid request data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found
+  /api/v2/domain/{domainIdOrName}/auditcleanuptime:
+    put:
+      tags:
+      - Domain
+      summary: Update the audit data cleanup timestamp for a deleted domain
+      description: 'Updates the delete_on timestamp in the domain_provisioning_audit_log for a deleted domain. This controls when the audit cleanup job will delete the domain''s audit data.
+
+
+        URL Path Parameters:
+
+        domainIdOrName: UUID or name of the deleted domain
+
+
+        Query Parameters:
+
+        date: The new cleanup timestamp in ms since epoch. Pass the current time or any time in the past to trigger cleanup on the next job run.
+
+        unset: Set to true to clear delete_on instead of setting a timestamp.
+
+
+        Returns:
+
+        JSON response with domainId, deleteOn timestamp, recordsUpdated count, and success message
+
+
+        Permissions:
+
+        Only FDAdmin users can update audit cleanup timestamps'
+      operationId: updateDomainAuditCleanupTime
+      parameters:
+      - name: domainIdOrName
+        in: path
+        description: UUID or name of the deleted domain
+        required: true
+        schema:
+          type: string
+      - name: date
+        in: query
+        description: New cleanup timestamp in ms since epoch
+        schema:
+          type: integer
+          format: int64
+      - name: unset
+        in: query
+        description: Set to true to clear delete_on instead of setting a timestamp
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Audit cleanup time updated successfully
+        '400':
+          description: Invalid request data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found or no DOMAIN_DELETE audit record exists
+  /api/v2/domains/{domainName}/tbmasettings:
+    put:
+      tags:
+      - Domain
+      summary: Updates TBMA settings of a Domain
+      description: 'Updates TBMA settings of a Domain. Requires Domain Name to find Domain.
+
+
+        Domain:
+
+        The updated Domain object
+
+
+        Permissionss:
+
+        To update the TBMA Settings of an Authentication Domain a user must have the manageFrontdoorSettings permission on a Domain Environment
+
+        Additionally, Frontdoor level permission manageFrontdoorSettings allows for UPDATE of the settings of a Domain'
+      operationId: updateDomainTBMASettings
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDomainTBMASettings'
+        required: true
+      responses:
+        '200':
+          description: Domain updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid request data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found
+  /api/v2/domains/{domainName}/ssosettings:
+    put:
+      tags:
+      - Domain
+      summary: Updates SSO Settings of a Domain
+      description: 'Updates SSO Settings of a Domain. Requires Domain Name to find Domain.
+
+
+        Domain:
+
+        The updated Domain object
+
+
+        Permissions:
+
+        To update a Domain''s SSO settings, the logged in User must have Frontdoor level permission manageSSOSettings plus the appropriate access level permission for the Domain being updated.'
+      operationId: updateDomainSSOSettings
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDomainSSOSettings'
+        required: true
+      responses:
+        '200':
+          description: Domain updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid request data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found
+components:
+  schemas:
+    Domain:
+      required:
+      - name
+      type: object
+      properties:
+        ssoUsernameValidationDisabled:
+          type: boolean
+        createdBy:
+          type: string
+        updatedBy:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        sf_domain_id:
+          type: string
+        idp:
+          type: string
+        sso:
+          type: string
+        supportedEmailDomains:
+          type: string
+        enforceEmailWhitelist:
+          type: boolean
+        collectPersonas:
+          type: boolean
+        enableEnhancedUi:
+          type: boolean
+        validateEmailDomain:
+          type: boolean
+        description:
+          type: string
+        logoutUrl:
+          type: string
+        consentUrl:
+          type: string
+        loginsDisabled:
+          type: boolean
+        external:
+          type: boolean
+        rolePrefix:
+          type: string
+        passwordPolicy:
+          type: string
+        idpInitiated:
+          type: boolean
+        idpQueryParams:
+          type: string
+        apiKeyRotationPolicy:
+          type: string
+        apiKeyDisabled:
+          type: boolean
+        partnerDomains:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        parentDomainId:
+          type: string
+        parentDomainName:
+          type: string
+        domainType:
+          type: string
+        noAccessMessage:
+          type: string
+        ssoTestingModeTimeout:
+          type: string
+          format: date-time
+        sessionValidLengthSeconds:
+          type: integer
+          format: int32
+        sessionRenewLengthSeconds:
+          type: integer
+          format: int32
+        oauthAccessTokenValidLengthSeconds:
+          type: integer
+          format: int32
+        oauthRefreshTokenValidLengthSeconds:
+          type: integer
+          format: int32
+        defaultLanguage:
+          type: string
+        supportedLangs:
+          maxItems: 80
+          minItems: 0
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        ssoAllowLocalLogin:
+          type: boolean
+        hasSSOVerify:
+          type: boolean
+        legacySSOEnabled:
+          type: boolean
+        apiKeyCreationRestricted:
+          type: boolean
+        ipAllowList:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        useIpAllowList:
+          type: boolean
+        restrictStandardUserCreation:
+          type: boolean
+        logoUrl:
+          type: string
+        faviconUrl:
+          type: string
+        logoWideUrl:
+          type: string
+        logoDarkUrl:
+          type: string
+        sameLogoLightAndDark:
+          type: boolean
+        scimEnabled:
+          type: boolean
+    UpdateDomainTBMASettings:
+      type: object
+      properties:
+        supportedEmailDomains:
+          type: string
+        enforceEmailWhitelist:
+          type: boolean
+        validateEmailDomain:
+          type: boolean
+        collectPersonas:
+          type: boolean
+        enableEnhancedUi:
+          type: boolean
+        description:
+          type: string
+        logoutUrl:
+          type: string
+        consentUrl:
+          type: string
+        passwordPolicy:
+          type: string
+        apiKeyDisabled:
+          type: boolean
+        noAccessMessage:
+          type: string
+        apiKeyRotationPolicy:
+          type: string
+        defaultLanguage:
+          type: string
+        supportedLangs:
+          maxItems: 80
+          minItems: 0
+          uniqueItems: true
+          type: array
+          readOnly: true
+          items:
+            type: string
+        ssoAllowLocalLogin:
+          type: boolean
+        apiKeyCreationRestricted:
+          type: boolean
+        sessionValidLengthSeconds:
+          type: integer
+          format: int32
+        sessionRenewLengthSeconds:
+          type: integer
+          format: int32
+        oauthAccessTokenValidLengthSeconds:
+          type: integer
+          format: int32
+        oauthRefreshTokenValidLengthSeconds:
+          type: integer
+          format: int32
+        ipAllowList:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        useIpAllowList:
+          type: boolean
+        restrictStandardUserCreation:
+          type: boolean
+        scimEnabled:
+          type: boolean
+    ScimGroupMappings:
+      type: object
+      properties:
+        role_mapping:
+          type: object
+          additionalProperties:
+            uniqueItems: true
+            type: array
+            items:
+              type: string
+        fallback_roles:
+          uniqueItems: true
+          type: array
+          items:
+            maxLength: 80
+            minLength: 0
+            type: string
+    UpdateDomainSSOSettings:
+      type: object
+      properties:
+        idp:
+          type: string
+        sso:
+          type: string
+        rolePrefix:
+          type: string
+        idpInitiated:
+          type: boolean
+        idpQueryParams:
+          type: string
+        ssoTestingModeTimeout:
+          type: string
+          format: date-time
+        ssoAllowLocalLogin:
+          type: boolean
+    RenameRequest:
+      required:
+      - name
+      - newName
+      type: object
+      properties:
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        newName:
+          maxLength: 80
+          minLength: 1
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

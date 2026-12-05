@@ -1,0 +1,26 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Home API
+tags:
+- name: Home
+paths:
+  /home:
+    get:
+      operationId: home
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+      tags:
+      - Home
+      summary: Home
+      x-summary-source: derived
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

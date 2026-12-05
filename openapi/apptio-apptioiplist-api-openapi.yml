@@ -1,0 +1,45 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Ip List API
+  description: Operations for apptioIpList
+tags:
+- name: apptioIpList
+  description: Operations for apptioIpList
+paths:
+  /api/apptioiplist:
+    get:
+      tags:
+      - apptioIpList
+      summary: Gets the Apptio IP list
+      description: 'Gets the Apptio IP list.
+
+        Permissions:
+
+        Must be an Apptian'
+      operationId: getApptioIpList
+      responses:
+        '200':
+          description: Apptio IP list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApptioIpList'
+        '403':
+          description: You don't have the required permissions to perform this operation.
+components:
+  schemas:
+    ApptioIpList:
+      type: object
+      properties:
+        apptioIPRanges:
+          type: array
+          items:
+            type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

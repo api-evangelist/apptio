@@ -1,0 +1,597 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Audit V1 API
+  description: Operations for AuditReporting
+tags:
+- name: audit-v1
+  description: Operations for AuditReporting
+paths:
+  /api/export/audit/domain/authentication/{domainName}:
+    get:
+      tags:
+      - audit-v1
+      summary: Export AuthenticationReport for a Domain
+      description: 'Exports the report in CSV format. This report contains user authentication actions for a given domain. The authentication actions include the following:
+
+        IMPERSONATE, LOGIN, LOGIN_API_KEY, AUTOPROVISION_NO_ROLES and LOGIN_REDIRECT
+
+
+        URL Path Parameters:
+
+        domainName: name of the Domain to target in search
+
+
+        Query Parameters:
+
+        startDate: (Optional) Start of range for report in epoch time. Default value is 31 days before the endDate
+
+        endDate: (Optional) End of range for report in epoch time. Default value is current time
+
+        requesterLogins: (Optional) Filter on the login of the user making a request
+
+        targetUsers: (Optional) Filter on the login of the targeted user
+
+        exclusions: (Optional) Filter by excluding request types from report
+
+        excludeInsideRequesters: (Optional) boolean flag for excluding requesters inside the target domain
+
+        queryServiceAccounts: (Optional) boolean flag for searching service accounts only inside the target domain. Default is false, and only standard accounts are searched
+
+        locale: (Optional) If supplied, return CSV''s with translated headers
+
+        Returns:
+
+        AuthenticationReport for the specified domain
+
+
+        Permissions:
+
+        To READ AuthenticationReport, the logged in User must have permissions to UPDATE this domain or have the MSP Admin role on the MSP Provider environment in the parent domain. Toupdate an authentication Domain, the logged in User must have Frontdoor level permissions.
+
+        - manageDomain allows for UPDATE of any internal authentication Domain
+
+        - manageDomain and manageExternal allows for UPDATE of any authentication Domain'
+      operationId: exportAuthenticationReport
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: startDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: requesterLogins
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: targetUsers
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: excludeInsideRequesters
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: queryServiceAccounts
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: locale
+        in: query
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested report found
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Environment not found
+  /api/export/audit/environment/environmentaccess/{envId}:
+    get:
+      tags:
+      - audit-v1
+      summary: Export EnvironmentAccessReport for an Environment
+      description: 'Exports EnvironmentAccessReport for the specified environment in CSV format
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to target in search
+
+
+        Query Parameters:
+
+        startDate: (Optional) Start of range for report in epoch time. Default value is 31 days before the endDate
+
+        endDate: (Optional) End of range for report in epoch time. Default value is current time
+
+        requesterLogins: (Optional) Filter on the login of the user making a request
+
+        targetUsers: (Optional) Filter on the login of the targeted user
+
+        exclusions: (Optional) Filter by excluding request types from report
+
+        excludeInsideRequesters: (Optional) boolean flag for excluding requesters inside the domain of this environment''s customer
+
+        excludeInsideUsers: (Optional) boolean flag for excluding target users inside the domain of this environment''s customer
+
+        locale: (Optional) If supplied, return CSV''s with translated headers
+
+        Returns:
+
+        EnvironmentAccessReport for the specified environment
+
+
+        Permissions:
+
+        To READ EnvironmentAccessReport, the logged in User must have permissions to UPDATE this environment or the logged in User must have the MSP Admin role on the MSP Provider environment in the parent domain. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: exportEnvironmentAccessReport
+      parameters:
+      - name: envId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: startDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: requesterLogins
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: targetUsers
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: targetUserDomain
+        in: query
+        schema:
+          type: string
+          default: ''
+      - name: excludedRequesterLogins
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: excludeInsideRequesters
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: excludeInsideUsers
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: locale
+        in: query
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested report found
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Customer or Environment not found
+  /api/export/audit/environment/userauthorization/{envId}:
+    get:
+      tags:
+      - audit-v1
+      summary: Export UserAuthorizationReport for an Environment
+      description: 'Exports in CSV format a UserAuthorizationReport for users of the specified environment: A report detailing the rolesof an EnvironmentUser, who granted their access, and when.
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to target in search
+
+
+        Query Parameters:
+
+        targetUsers: (Optional) users in this environment to generate a report for. Defaults to all
+
+        excludeInsideUsers: (Optional) boolean flag for excluding target users inside the domain of this environment''s customer
+
+        locale: (Optional) If supplied, return CSV''s with translated headers
+
+        Returns:
+
+        UserAuthorizationReport for the specified environment
+
+
+        Permissions:
+
+        To READ UserAuthorizationReport, the logged in User must have permissions to UPDATE this environment or the logged in User must have the MSP Admin role on the MSP Provider environment in the parent domain. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: exportUserAuthorizationReportByEnvironment
+      parameters:
+      - name: envId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: targetUsers
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: excludeInsideUsers
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: locale
+        in: query
+        schema:
+          type: string
+          default: ''
+      - name: startIndex
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: Requested report found
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Customer or Environment not found
+  /api/export/audit/domain/usermgmt/{domainName}:
+    get:
+      tags:
+      - audit-v1
+      summary: Export User Management Report for a Domain
+      description: 'Exports the report in CSV format. This report contains the user management actions for a given domain. The user actions include the following:
+
+        USER_CREATE, USER_ACTIVATE, USER_DEACTIVATE, USER_LOCK, USER_UNLOCK, USER_CHANGE_PASSWORD, USER_RESET_PASSWORD_REQUEST, USER_RESET_PASSWORD, USER_UPDATE, USER_DELETE, USER_CHANGE_ACCOUNT_TYPE, SSO_USER_CREATE
+
+
+        URL Path Parameters:
+
+        domainName: name of the Domain to target in search
+
+
+        Query Parameters:
+
+        startDate: (Optional) Start of range for report in epoch time. Default value is 31 days before the endDate
+
+        endDate: (Optional) End of range for report in epoch time. Default value is current time
+
+        requesterLogins: (Optional) Filter on the login of the user making a request
+
+        targetUsers: (Optional) Filter on the login of the targeted user
+
+        exclusions: (Optional) Filter by excluding request types from report
+
+        excludeInsideRequesters: (Optional) boolean flag for excluding requesters inside the target domain
+
+        locale: (Optional) If supplied, return CSV''s with translated headers
+
+        startIndex: (Optional) Starting index for pagination. Defaults to 0
+
+        pageSize: (Optional) Number of entries per page. Defaults to 100
+
+        Returns:
+
+        User Management Report for the specified domain
+
+
+        Permissions:
+
+        To READ this Report, the logged in User must have permissions to UPDATE this domain or have the MSP Admin role on the MSP Provider environment in the parent domain. Toupdate an authentication Domain, the logged in User must have Frontdoor level permissions.
+
+        - manageDomain allows for UPDATE of any internal authentication Domain
+
+        - manageDomain and manageExternal allows for UPDATE of any authentication Domain'
+      operationId: exportUserMgmtReport
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: startDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: requesterLogins
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: targetUsers
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: excludeInsideRequesters
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: locale
+        in: query
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested report found
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Environment not found
+  /api/audit/environment/userauthorization/{envId}:
+    get:
+      tags:
+      - audit-v1
+      summary: Get UserAuthorizationReport for an Environment
+      description: 'Gets an UserAuthorizationReport for users of the specified environment: A report detailing the rolesof an EnvironmentUser, who granted their access, and when
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to target in search
+
+
+        Query Parameters:
+
+        targetUsers: (Optional) users in this environment to generate a report for. Defaults to all
+
+        excludeInsideUsers: (Optional) boolean flag for excluding target users inside the domain of this environment''s customer
+
+        start: (Optional) Index at which to get the next page of results. Defaults to 0
+
+        pageSize: (Optional) Amount of Users to return. Defaults to 100. Maximum for this report is 250.
+
+        Returns:
+
+        UserAuthorizationReport for the specified environment
+
+
+        Permissions:
+
+        To READ UserAuthorizationReport, the logged in User must have permissions to UPDATE this environment or the logged in User must have the MSP Admin role on the MSP Provider environment in the parent domain. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: getUserAuthorizationReportByEnvironment
+      parameters:
+      - name: envId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: targetUsers
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: excludeInsideUsers
+        in: query
+        required: true
+        schema:
+          type: boolean
+          default: false
+      - name: start
+        in: query
+        required: true
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        required: true
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAuthorizationAuditEntry'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Customer or Environment not found
+components:
+  schemas:
+    GrantEntry:
+      type: object
+      properties:
+        roleName:
+          type: string
+        grantedBy:
+          type: string
+        grantDate:
+          type: integer
+          format: int64
+        requestType:
+          type: string
+        source:
+          type: string
+        justification:
+          type: string
+        expiration:
+          type: integer
+          format: int64
+    UserAuthorizationAuditEntry:
+      type: object
+      properties:
+        environment:
+          type: string
+        userLogin:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrantEntry'
+        customRoles:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrantEntry'
+    StringSetParam:
+      type: object
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

@@ -1,0 +1,250 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio service access key API
+  description: Operations for service access key
+tags:
+- name: service access key
+  description: Operations for service access key
+paths:
+  /api/v2/serviceaccesskey:
+    put:
+      tags:
+      - service access key
+      summary: Update a ServiceAccessKey
+      description: 'Updates a ServiceAccessKey
+
+
+        Returns:
+
+        ServiceAccessKey object updated.
+
+
+        JSON Parameters:
+
+        id: Id of the ServiceAccessKey to be updated
+
+        disabled: boolean value whether service access key is disabled
+
+        Permissions:
+
+        To UPDATE ServiceAccessKey, the logged in user must have manageRole on the Frontdoor environment or have FDAppEngineer on the Frontdoor environment and be a member of a bluegroup for the service''s application type if one is set.'
+      operationId: updateServiceAccessKey
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceAccessKey'
+        required: true
+      responses:
+        '200':
+          description: ServiceAccessKey updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceAccessKey'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: ServiceAccessKey specified does not exist
+    post:
+      tags:
+      - service access key
+      summary: Create Service Access Key
+      description: 'Creates Service Access Key
+
+
+        Returns:
+
+        Service Access Key object created.
+
+
+        JSON Parameters:
+
+        serviceId: id of the service
+
+        disabled: boolean valuePermissions:
+
+        To CREATE Service Access Key, the logged in user must have manageRole on the Frontdoor environment or have FDAppEngineer on the Frontdoor environment and be a member of a bluegroup for the service''s application type if one is set.'
+      operationId: createServiceAccessKey
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceAccessKey'
+        required: true
+      responses:
+        '201':
+          description: Service Access Key created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceAccessKey'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: Number of allowed keys exceeded
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    delete:
+      tags:
+      - service access key
+      summary: Delete a ServiceAccessKey
+      description: 'Deletes a ServiceAccessKey
+
+
+        JSON Parameters:
+
+        id: id of the ServiceAccessKey being deleted
+
+        Permissions:
+
+        To DELETE ServiceAccessKeys, the logged in user must have manageRole on the Frontdoor environment or have FDAppEngineer on the Frontdoor environment and be a member of a bluegroup for the service''s application type if one is set.'
+      operationId: deleteServiceAccessKey
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceAccessKey'
+        required: true
+      responses:
+        '204':
+          description: ServiceAccessKey deleted
+        '404':
+          description: ServiceAccessKey specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/serviceaccesskey/{id}:
+    get:
+      tags:
+      - service access key
+      summary: Get Service Access Key with specified ID
+      description: 'Get Service Access Key with specified ID
+
+
+        URL Path Parameters:
+
+        id: id of the Service Access Key to retrieve
+
+
+        Returns:
+
+        Service Access Key object found.
+
+
+        Permissions:
+
+        To READ ServiceAccessKeys, the logged in user must be an Apptian.'
+      operationId: getServiceAccessKey
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Requested Service Access Key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceAccessKey'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Service Access Key with that id does not exist.
+        '401':
+          description: You are not authorized to make this call. Ensure proper authentication headers are set.
+  /api/v2/serviceaccesskeys:
+    get:
+      tags:
+      - service access key
+      summary: Get all Service Access Keys
+      description: 'Get all Service Access Keys
+
+
+        Returns:
+
+        Service Access Key objects found.
+
+
+        Permissions:
+
+        To READ ServiceAccessKeys, the logged in user must be an Apptian.'
+      operationId: getServiceAccessKeys
+      responses:
+        '200':
+          description: Requested Service Access Key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceAccessKey'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '401':
+          description: You are not authorized to make this call. Ensure proper authentication headers are set.
+  /api/v2/serviceaccesskey/unlock:
+    put:
+      tags:
+      - service access key
+      summary: Unlock a ServiceAccessKey
+      description: 'Unlocks the given ServiceAccessKey.
+
+        JSON Parameters:
+
+        id: id of the ServiceAccessKey being unlocked
+
+        Permissions:
+
+        To UPDATE ServiceAccessKey, the logged in user must have manageRole on the Frontdoor environment or have FDAppEngineer on the Frontdoor environment and be a member of a bluegroup for the service''s application type if one is set.'
+      operationId: unlockServiceAccessKey
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceAccessKey'
+        required: true
+      responses:
+        '200':
+          description: ServiceAccessKey unlocked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceAccessKey'
+        '404':
+          description: ServiceAccessKey specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+components:
+  schemas:
+    ServiceAccessKey:
+      required:
+      - id
+      - serviceId
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        serviceId:
+          type: string
+          format: uuid
+        disabled:
+          type: boolean
+        lockedUntil:
+          type: string
+          format: date-time
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

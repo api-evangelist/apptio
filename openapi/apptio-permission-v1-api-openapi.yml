@@ -1,0 +1,304 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Permission V1 API
+  description: Operations for Permissions
+tags:
+- name: permission-v1
+  description: Operations for Permissions
+paths:
+  /api/permissions:
+    get:
+      tags:
+      - permission-v1
+      summary: Gets all Permissions
+      description: 'Returns a list of Permissions.
+
+
+        URL Path Parameters:
+
+        appTypes: (Optional) a comma separate list of ApplicationTypes to filter the permissions by example: appTypes=Vanguard,Datalink
+
+
+        Returns:
+
+        List of Permissions visible to the logged in User
+
+
+        Permissions:
+
+        If the logged in User is internal, All Permissions can be READ
+
+        If the User is external, only external Permissions will be returned'
+      operationId: getPermissions
+      parameters:
+      - name: appTypes
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      responses:
+        '200':
+          description: Requested List of Permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Permission'
+  /api/permission:
+    put:
+      tags:
+      - permission-v1
+      summary: Updates a Permission
+      description: 'Updates a Permission with the specified name.
+
+
+        JSON Parameters:
+
+        name: (Key) the name of the Permission to update
+
+        applicationTypes: (Optional) Set of ApplicationTypes that this Permission is for
+
+        description: (Optional) A brief description of the Permission
+
+        external: (Optional) boolean flag to specify if this is an external Permission or internal, defaults to false
+
+
+        Returns:
+
+        Permission object that was updated
+
+
+        Permissions:
+
+        To update a Permission, the logged in User must have Frontdoor level permissions.
+
+        - manageRole allows for UPDATE of a Permission'
+      operationId: updatePermission
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Permission'
+        required: true
+      responses:
+        '200':
+          description: Permission Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Permission'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: Permission specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    post:
+      tags:
+      - permission-v1
+      summary: Create a Permission
+      description: 'Creates a Permission with the specified name.
+
+
+        JSON Parameters:
+
+        name: the name of the Permission to create
+
+        applicationTypes: Set of ApplicationTypes that this Permission is for
+
+        description: (Optional) A brief description of the Permission
+
+        external: (Optional) boolean flag to specify if this is an external Permission or internal, defaults to false
+
+
+        Returns:
+
+        Permission object created
+
+
+        Permissions:
+
+        To create a Permission, the logged in User must have Frontdoor level permissions.
+
+        - manageRole allows for CREATE of a Permission'
+      operationId: createPermission
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Permission'
+        required: true
+      responses:
+        '201':
+          description: Permission created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Permission'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    delete:
+      tags:
+      - permission-v1
+      summary: Deletes a Permission
+      description: 'Deletes a Permission. Requires Permission Name to find the Permission to delete.
+
+
+        JSON Parameters:
+
+        name: (Key) the name of the Permission to create
+
+
+        Constraints:
+
+        Permission to delete must not be in any Roles
+
+
+        Permissions:
+
+        To delete a Permission, the logged in User must have Frontdoor level permissions.
+
+        - manageRole allows for DELETE of a Permission'
+      operationId: deletePermission
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Permission'
+        required: true
+      responses:
+        '204':
+          description: Permission deleted
+        '404':
+          description: Permission specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/permission/{name}:
+    get:
+      tags:
+      - permission-v1
+      summary: Get Permission by name
+      description: 'Gets the Permission with the specified name.
+
+
+        URL Path Parameters:
+
+        name: the name of the Permission to read
+
+
+        Returns:
+
+        Permission object found
+
+
+        Permissions:
+
+        If the logged in User is internal, All Permissions can be READ.
+
+        If the User is external, only external Permissions will be returned'
+      operationId: getPermission
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      responses:
+        '200':
+          description: Requested Permission
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Permission'
+        '403':
+          description: You don't have the required permissions to read this permission.
+        '404':
+          description: Requested Permission NOT found
+  /api/permission/rename:
+    put:
+      tags:
+      - permission-v1
+      summary: Renames a Permission
+      description: 'Updates the name of a Permission.
+
+
+        JSON Parameters:
+
+        name: (Key) the name of the Permission to update
+
+        newName: the new name to update the permission
+
+
+        Returns:
+
+        Permission object that was updated
+
+
+        Permissions:
+
+        To update a Permission, the logged in User must have Frontdoor level permissions.
+
+        - manageRole allows for UPDATE of a Permission'
+      operationId: renamePermission
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PermissionRename'
+        required: true
+      responses:
+        '200':
+          description: Permission Name Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Permission'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: Permission specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+components:
+  schemas:
+    PermissionRename:
+      type: object
+      properties:
+        name:
+          type: string
+        newName:
+          type: string
+    Permission:
+      type: object
+      properties:
+        validBefore:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        validFrom:
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        external:
+          type: boolean
+        defaultRoleOnly:
+          type: boolean
+    StringSetParam:
+      type: object
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

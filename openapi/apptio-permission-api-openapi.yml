@@ -1,0 +1,78 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Permission API
+  description: Operations for Permissions
+tags:
+- name: Permission
+  description: Operations for Permissions
+paths:
+  /api/v2/permissions:
+    get:
+      tags:
+      - Permission
+      summary: Gets all Permissions
+      description: 'Returns a list of Permissions.
+
+
+        URL Path Parameters:
+
+        appTypes: (Optional) a comma separate list of ApplicationTypes to filter the permissions by example: appTypes=Vanguard,Datalink
+
+
+        Returns:
+
+        List of Permissions visible to the logged in User
+
+
+        Permissions:
+
+        If the logged in User is internal, All Permissions can be READ
+
+        If the User is external, only external Permissions will be returned'
+      operationId: getPermissions_1
+      parameters:
+      - name: appTypes
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      responses:
+        '200':
+          description: Requested List of Permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Permission'
+components:
+  schemas:
+    Permission:
+      type: object
+      properties:
+        validBefore:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        validFrom:
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        external:
+          type: boolean
+        defaultRoleOnly:
+          type: boolean
+    StringSetParam:
+      type: object
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

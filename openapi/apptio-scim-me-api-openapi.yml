@@ -1,0 +1,156 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio SCIM Me API
+  description: SCIM 2.0 Me (not supported)
+tags:
+- name: scim-me
+  description: SCIM 2.0 Me (not supported)
+paths:
+  /api/scim/{domain}/v2/Me:
+    get:
+      tags:
+      - scim-me
+      summary: Get current user (not supported)
+      operationId: getMe
+      parameters:
+      - name: domain
+        in: path
+        description: Domain identifier
+        required: true
+        schema:
+          type: string
+      responses:
+        '401':
+          description: Authentication required
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+        '501':
+          description: Operation not supported
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+    put:
+      tags:
+      - scim-me
+      summary: Replace current user (not supported)
+      operationId: replaceMe
+      parameters:
+      - name: domain
+        in: path
+        description: Domain identifier
+        required: true
+        schema:
+          type: string
+      responses:
+        '401':
+          description: Authentication required
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+        '501':
+          description: Operation not supported
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+    delete:
+      tags:
+      - scim-me
+      summary: Delete current user (not supported)
+      operationId: deleteMe
+      parameters:
+      - name: domain
+        in: path
+        description: Domain identifier
+        required: true
+        schema:
+          type: string
+      responses:
+        '401':
+          description: Authentication required
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+        '501':
+          description: Operation not supported
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+    patch:
+      tags:
+      - scim-me
+      summary: Patch current user (not supported)
+      operationId: patchMe
+      parameters:
+      - name: domain
+        in: path
+        description: Domain identifier
+        required: true
+        schema:
+          type: string
+      responses:
+        '401':
+          description: Authentication required
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+        '501':
+          description: Operation not supported
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+components:
+  schemas:
+    ScimError:
+      type: object
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        scimType:
+          type: string
+        detail:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

@@ -1,0 +1,95 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Domain SCIM Config API
+  description: Operations for Domain SCIM Configuration
+tags:
+- name: domainScimConfig
+  description: Operations for Domain SCIM Configuration
+paths:
+  /api/v2/domain/{domainName}/scimconfiguration:
+    get:
+      tags:
+      - domainScimConfig
+      summary: Gets the SCIM configuration for a Domain
+      description: 'Returns the SCIM configuration for a Domain. If no configuration has been saved yet, returns the default configuration.
+
+
+        Permissions:
+
+        Requires the read permission on the Domain.'
+      operationId: getScimConfiguration
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: SCIM configuration retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainScimConfiguration'
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found
+    put:
+      tags:
+      - domainScimConfig
+      summary: Updates the SCIM configuration for a Domain
+      description: 'Creates or updates the SCIM configuration for a Domain.
+
+
+        merge_on_external_id:
+
+        When enabled (default), Frontdoor will attempt to reactivate and rename an existing deactivated user that shares the same externalId instead of creating a new account. Disable this flag to always create a new user regardless of matching externalIds.
+
+
+        Permissions:
+
+        Requires the manageFrontdoorSettings permission on the Domain.'
+      operationId: putScimConfiguration
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainScimConfiguration'
+        required: true
+      responses:
+        '200':
+          description: SCIM configuration updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainScimConfiguration'
+        '400':
+          description: Invalid request data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found
+components:
+  schemas:
+    DomainScimConfiguration:
+      type: object
+      properties:
+        merge_on_external_id:
+          type: boolean
+        add_on_filter_no_match:
+          type: boolean
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

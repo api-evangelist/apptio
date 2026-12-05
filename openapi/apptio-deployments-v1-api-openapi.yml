@@ -1,0 +1,108 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Deployments V1 API
+  description: Operations for Deployments
+tags:
+- name: deployments-v1
+  description: Operations for Deployments
+paths:
+  /api/deployments:
+    get:
+      tags:
+      - deployments-v1
+      summary: Get all Deployments
+      description: 'Gets a list of Deployments.
+
+
+        Returns:
+
+        List of Deployments.
+
+
+        Permissions:
+
+        Logged in User must be internal.'
+      operationId: getDeployments
+      responses:
+        '200':
+          description: List all Deployments
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentLog'
+  /api/summarydeployments:
+    get:
+      tags:
+      - deployments-v1
+      summary: Get all Summary Deployments
+      description: 'Gets a list of SummaryDeployments.
+
+        Summary deployments are representations of deployments grouped by build id
+
+        Returns:
+
+        List of SummaryDeployments.
+
+
+        Permissions:
+
+        Logged in User must be internal.'
+      operationId: getSummaryDeployments
+      responses:
+        '200':
+          description: List all SummaryDeployments
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryDeployment'
+components:
+  schemas:
+    DeploymentLog:
+      type: object
+      properties:
+        host:
+          type: string
+        deployment_date:
+          type: string
+          format: date-time
+        build_id:
+          type: string
+        build_date:
+          type: string
+          format: date-time
+        build_type:
+          type: string
+        git_commit:
+          type: string
+    HostDeployment:
+      type: object
+      properties:
+        host:
+          type: string
+        deployment_date:
+          type: string
+          format: date-time
+    SummaryDeployment:
+      type: object
+      properties:
+        build_id:
+          type: string
+        deployments:
+          type: array
+          items:
+            $ref: '#/components/schemas/HostDeployment'
+        build_date:
+          type: string
+          format: date-time
+        build_type:
+          type: string
+        git_commit:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

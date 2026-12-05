@@ -1,0 +1,2403 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Audit V3 API
+  description: Operations for AuditReporting v3
+tags:
+- name: audit-v3
+  description: Operations for AuditReporting v3
+paths:
+  /api/v3/export/audit/apptioauthorizedaccessreport/{environmentId}:
+    get:
+      tags:
+      - audit-v3
+      summary: Export Apptio Authorized Access reports
+      description: 'Exports in CSV format an ApptioAuthorizedAccessReport for Apptio Authorized Access related actions to a given Environment. A report detailing the type of request, the requester, the target user, the target environment, and the date of the request. The report can be filtered by request type, requester, target user, and date. The actions returned by the report include the following: AUTHORIZED_ACCESS_AUTH_REQ, AUTHORIZED_ACCESS_AUTH_REQ_APPROVE, AUTHORIZED_ACCESS_AUTH_REQ_DENY, AUTHORIZED_ACCESS_AUTH_REQ_DELETE, AUTHORIZED_ACCESS_REQUEST, AUTHORIZED_ACCESS_REVOKE.
+
+
+        URL Path Parameters:
+
+        environmentId: UUID of the Environment
+
+
+        Query Parameters:
+
+        startDate: (Optional) Start of range for report in epoch time. Default value is 31 days before the endDate
+
+        endDate: (Optional) End of range for report in epoch time. Default value is current time
+
+        requesterLogins: (Optional) Filter on the login of the user making a request
+
+        targetUsers: (Optional) Filter on the login of the targeted user
+
+        exclusions: (Optional) Filter by excluding request types from report
+
+        locale: (Optional) If supplied, return CSV''s with translated headers
+
+        Returns:
+
+        ApptioAuthorizedAccessReport CSV for specified filters
+
+
+        Permissions:
+
+        The logged-in-user must be a CS Owner, a CS Owner Manager, or have Frontdoor-level READ permissions'
+      operationId: exportApptioAuthorizedAccessReport_1
+      parameters:
+      - name: environmentId
+        in: path
+        description: UUID of the Environment
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: requesterLogins
+        in: query
+        description: Comma separated list of requester logins
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: targetUsers
+        in: query
+        description: Comma separated list of target users
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        description: Comma separated list of excluded RequestTypes
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: startDate
+        in: query
+        description: Start date in epoch time. Default value is 31 days before the endDate
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        description: End date in epoch time. Default value is current time
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: locale
+        in: query
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested report found
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Environment not found
+  /api/v3/export/audit/apptioauthorizedaccessreport/ssogroup/{ssoGroup}:
+    get:
+      tags:
+      - audit-v3
+      summary: Export Apptio Authorized Access report for an SSO group across all Environments
+      description: 'Exports in CSV format an ApptioAuthorizedAccessReport for Apptio Authorized Access related actions targeting a given SSO group across all Environments. Individual audit records may contain multiple SSO groups, but any entries containing the queried SSO group will be returned. A report detailing the type of request, the requester, the target user, the target environment, and the date of the request. The report can be filtered by request type, requester, and date. The actions returned by the report include the following: AUTHORIZED_ACCESS_REQUEST and AUTHORIZED_ACCESS_REVOKE.
+
+
+        URL Path Parameters:
+
+        ssoGroup: Name of the SSO group
+
+
+        Returns:
+
+        ApptioAuthorizedAccessReport CSV for the specified SSO group across all Environments
+
+
+        Permissions:
+
+        The logged-in-user must be an Apptio User'
+      operationId: exportApptioAuthorizedAccessReportForSsoGroup
+      parameters:
+      - name: ssoGroup
+        in: path
+        description: Name of the SSO Group
+        required: true
+        schema:
+          type: string
+      - name: requesterLogins
+        in: query
+        description: Comma separated list of requester logins
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        description: Comma separated list of excluded RequestTypes
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: startDate
+        in: query
+        description: Start date in epoch time. Default value is 31 days before the endDate
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        description: End date in epoch time. Default value is current time
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: locale
+        in: query
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested report found
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+  /api/v3/export/audit/apptioauthorizedaccessreport/user/{userLoginOrId}:
+    get:
+      tags:
+      - audit-v3
+      summary: Export Apptio Authorized Access report for a User across all Environments
+      description: 'Exports in CSV format an ApptioAuthorizedAccessReport for Apptio Authorized Access related actions targeting a given User across all Environments. A report detailing the type of request, the requester, the target user, the target environment, and the date of the request. The report can be filtered by request type, requester, and date. The actions returned by the report include the following: AUTHORIZED_ACCESS_REQUEST and AUTHORIZED_ACCESS_REVOKE.
+
+
+        URL Path Parameters:
+
+        userLoginOrId: Login or UUID of the target User
+
+
+        Returns:
+
+        ApptioAuthorizedAccessReport CSV for the specified User across all Environments
+
+
+        Permissions:
+
+        The logged-in-user must be an Apptio User'
+      operationId: exportApptioAuthorizedAccessReportForUser
+      parameters:
+      - name: userLoginOrId
+        in: path
+        description: Login or UUID of the User
+        required: true
+        schema:
+          type: string
+      - name: requesterLogins
+        in: query
+        description: Comma separated list of requester logins
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        description: Comma separated list of excluded RequestTypes
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: startDate
+        in: query
+        description: Start date in epoch time. Default value is 31 days before the endDate
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        description: End date in epoch time. Default value is current time
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: locale
+        in: query
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested report found
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: User not found
+  /api/v3/export/audit/environment/userauthorization/{envId}:
+    get:
+      tags:
+      - audit-v3
+      summary: Export UserAuthorizationReport for an Environment
+      description: 'Exports in CSV format a UserAuthorizationReport for users of the specified environment: A report detailing the roles of an EnvironmentUser, who granted their access, and when. This version of the endpoint always returns a separate row for each role of an environment user.
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to target in search
+
+
+        Query Parameters:
+
+        targetUsers: (Optional) users in this environment to generate a report for. Defaults to all
+
+        excludeInsideUsers: (Optional) boolean flag for excluding target users inside the domain of this environment''s customer
+
+        locale: (Optional) If supplied, return CSV''s with translated headers
+
+        Returns:
+
+        UserAuthorizationReport for the specified environment
+
+
+        Permissions:
+
+        To READ UserAuthorizationReport, the logged in User must have permissions to UPDATE this environment or the logged in User must have the MSP Admin role on the MSP Provider environment in the parent domain. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: exportUserAuthorizationReportByEnvironment_1
+      parameters:
+      - name: envId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: targetUsers
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: excludeInsideUsers
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: locale
+        in: query
+        schema:
+          type: string
+          default: ''
+      - name: startIndex
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: Requested report found
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Customer or Environment not found
+  /api/v3/audit/apptioauthorizedaccessreport/ssogroup/{ssoGroup}:
+    get:
+      tags:
+      - audit-v3
+      summary: Get Apptio Authorized Access report for an SSO group across all Environments
+      description: 'Gets an ApptioAuthorizedAccessReport for Apptio Authorized Access related actions targeting a given SSO group across all Environments. Individual audit records may contain multiple SSO groups, but any entries containing the queried SSO group will be returned. A paginated report detailing the type of request, the requester, the target user, the target environment and domain, and the date of the request. The report can be filtered by request type, requester, and date. The actions returned by the report include the following: AUTHORIZED_ACCESS_REQUEST and AUTHORIZED_ACCESS_REVOKE.
+
+
+        URL Path Parameters:
+
+        ssoGroup: Name of the SSO group
+
+
+        Returns:
+
+        ApptioAuthorizedAccessReport for the specified SSO group across all Environments
+
+
+        Permissions:
+
+        The logged-in-user must be an Apptio User'
+      operationId: getApptioAuthorizedAccessReportForSsoGroup
+      parameters:
+      - name: ssoGroup
+        in: path
+        description: Name of the SSO Group
+        required: true
+        schema:
+          type: string
+      - name: requesterLogins
+        in: query
+        description: Comma separated list of requester logins
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        description: Comma separated list of excluded RequestTypes
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: startDate
+        in: query
+        description: Start date in epoch time. Default value is 31 days before the endDate
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        description: End date in epoch time. Default value is current time
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: startIndex
+        in: query
+        description: Starting index of the results
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        description: Number of results per page
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApptioAuthorizedAccessAuditEntry'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+  /api/v3/audit/apptioauthorizedaccessreport/user/{userLoginOrId}:
+    get:
+      tags:
+      - audit-v3
+      summary: Get Apptio Authorized Access report for a User across all Environments
+      description: 'Gets an ApptioAuthorizedAccessReport for Apptio Authorized Access related actions targeting a given User across all Environments. A paginated report detailing the type of request, the requester, the target user, the target environment and domain, and the date of the request. The report can be filtered by request type, requester, and date. The actions returned by the report include the following: AUTHORIZED_ACCESS_REQUEST and AUTHORIZED_ACCESS_REVOKE.
+
+
+        URL Path Parameters:
+
+        userLoginOrId: Login or UUID of the target User
+
+
+        Returns:
+
+        ApptioAuthorizedAccessReport for the specified User across all Environments
+
+
+        Permissions:
+
+        The logged-in-user must be an Apptio User'
+      operationId: getApptioAuthorizedAccessReportForUser
+      parameters:
+      - name: userLoginOrId
+        in: path
+        description: Login or UUID of the User
+        required: true
+        schema:
+          type: string
+      - name: requesterLogins
+        in: query
+        description: Comma separated list of requester logins
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        description: Comma separated list of excluded RequestTypes
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: startDate
+        in: query
+        description: Start date in epoch time. Default value is 31 days before the endDate
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        description: End date in epoch time. Default value is current time
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: startIndex
+        in: query
+        description: Starting index of the results
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        description: Number of results per page
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApptioAuthorizedAccessAuditEntry'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: User not found
+  /api/v3/audit/apptioauthorizedaccessreport/{environmentId}:
+    get:
+      tags:
+      - audit-v3
+      summary: Get Apptio Authorized Access reports
+      description: 'Gets an ApptioAuthorizedAccessReport for Apptio Authorized Access related actions to a given Environment. A paginated report detailing the type of request, the requester, the target user, the target environment and domain, and the date of the request. The report can be filtered by request type, requester, target user, and date. The actions returned by the report include the following: AUTHORIZED_ACCESS_AUTH_REQ, AUTHORIZED_ACCESS_AUTH_REQ_APPROVE, AUTHORIZED_ACCESS_AUTH_REQ_DENY, AUTHORIZED_ACCESS_AUTH_REQ_DELETE, AUTHORIZED_ACCESS_REQUEST, AUTHORIZED_ACCESS_REVOKE.
+
+
+        URL Path Parameters:
+
+        environmentId: UUID of the Environment
+
+
+        Returns:
+
+        ApptioAuthorizedAccessReport for specified filters
+
+
+        Permissions:
+
+        The logged-in-user must be a CS Owner, a CS Owner Manager, or have Frontdoor-level READ permissions'
+      operationId: getApptioAuthorizedAccessReport_1
+      parameters:
+      - name: environmentId
+        in: path
+        description: UUID of the Environment
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: requesterLogins
+        in: query
+        description: Comma separated list of requester logins
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: targetUsers
+        in: query
+        description: Comma separated list of target users
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        description: Comma separated list of excluded RequestTypes
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: startDate
+        in: query
+        description: Start date in epoch time. Default value is 31 days before the endDate
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        description: End date in epoch time. Default value is current time
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: startIndex
+        in: query
+        description: Starting index of the results
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        description: Number of results per page
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                type: string
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Environment not found
+  /api/v3/audit/domain/authentication/{domainName}:
+    get:
+      tags:
+      - audit-v3
+      summary: Get AuthenticationReport for a Domain
+      description: 'This report contains user authentication actions for a given domain. The authentication actions include the following: IMPERSONATE, LOGIN, LOGIN_API_KEY, AUTOPROVISION_NO_ROLES and LOGIN_REDIRECT
+
+
+        URL Path Parameters:
+
+        domainName: name of the Domain to target in search
+
+
+        Query Parameters:
+
+        startDate: (Optional) Start of range for report in epoch time. Default value is 31 days before the endDate
+
+        endDate: (Optional) End of range for report in epoch time. Default value is current time
+
+        requesterLogins: (Optional) Filter on the login of the user making a request
+
+        targetUsers: (Optional) Filter on the login of the targeted user
+
+        exclusions: (Optional) Filter by excluding request types from report
+
+        excludeInsideRequesters: (Optional) boolean flag for excluding requesters inside the target domain
+
+        queryServiceAccounts: (Optional) boolean flag for getting just service account records, these are not included in the standard report and records are only searchable for ther last year
+
+        startIndex: (Optional) Starting index for pagination. Defaults to 0
+
+        pageSize: (Optional) Number of entries per page. Defaults to 100
+
+        Returns:
+
+        AuthenticationReport for the specified domain
+
+
+        Permissions:
+
+        To READ AuthenticationReport, the logged in User must have permissions to UPDATE this domain or have the MSP Admin role on the MSP Provider environment in the parent domain. Toupdate an authentication Domain, the logged in User must have Frontdoor level permissions.
+
+        - manageDomain allows for UPDATE of any internal authentication Domain
+
+        - manageDomain and manageExternal allows for UPDATE of any authentication Domain'
+      operationId: getAuthenticationReportv3
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: startDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: requesterLogins
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: targetUsers
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: excludeInsideRequesters
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: queryServiceAccounts
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: startIndex
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationAuditEntry'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Environment not found
+  /api/v3/audit/provisioning/customers/{customerName}:
+    get:
+      tags:
+      - audit-v3
+      summary: Get Customer Provisioning reports
+      description: 'Gets a Customer Provisioning Report for Customer provisioning actions: A report detailing the type of request, the requester, the target Customer, and the date of the request
+
+
+        URL Path Parameters:
+
+        customerName: Name of the customer
+
+
+        Permissions:
+
+        The logged-in-user must be an Apptio user AND have either Frontdoor-level manageCustomer (and manageExternal if the Customer is external) or have manageCustomer in some Environment of the Customer'
+      operationId: getCustomerProvisioningReport_1
+      parameters:
+      - name: customerName
+        in: path
+        description: Name of the Customer
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: requesterLogins
+        in: query
+        description: Comma separated list of requester logins
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        description: Comma separated list of excluded RequestTypes
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: export
+        in: query
+        description: Export results to a file
+        schema:
+          type: boolean
+          default: false
+      - name: startDate
+        in: query
+        description: Start date in epoch time. Default value is 31 days before the endDate
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        description: End date in epoch time. Default value is current time
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: startIndex
+        in: query
+        description: Starting index of the results
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        description: Number of results per page
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: locale
+        in: query
+        description: if specified, on export the csv headers will be translated to a given locale
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                type: string
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Customer not found
+  /api/v3/audit/provisioning/deleted/customers:
+    get:
+      tags:
+      - audit-v3
+      summary: Get Customer Provisioning reports for deleted Customers
+      description: 'Gets a Customer Provisioning Report for deleted Customers: A report detailing the type of request, the requester, the target Customer, and the date of the request
+
+
+        Permissions:
+
+        The logged-in-user must be have FDAdmin.'
+      operationId: getDeletedCustomersProvisioningReport
+      parameters:
+      - name: customerId
+        in: query
+        description: UUID of the Customer
+        schema:
+          type: string
+          format: uuid
+      - name: requesterLogins
+        in: query
+        description: Comma separated list of requester logins
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: export
+        in: query
+        description: Export results to a file
+        schema:
+          type: boolean
+          default: false
+      - name: startDate
+        in: query
+        description: Start date in epoch time. Default value is 31 days before the endDate
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        description: End date in epoch time. Default value is current time
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: startIndex
+        in: query
+        description: Starting index of the results
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        description: Number of results per page
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: locale
+        in: query
+        description: if specified, on export the csv headers will be translated to a given locale
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                type: string
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Customer not found
+  /api/v3/audit/provisioning/deleted/domains:
+    get:
+      tags:
+      - audit-v3
+      summary: Get Domain Provisioning reports for deleted Domains
+      description: 'Gets a Domain Provisioning Report for deleted Domains: A report detailing the type of request, the requester, the target Domain, and the date of the request
+
+
+        Permissions:
+
+        The logged-in-user must have FDAdmin.'
+      operationId: getDeletedDomainsProvisioningReport
+      parameters:
+      - name: domainId
+        in: query
+        description: UUID of the Domain
+        schema:
+          type: string
+          format: uuid
+      - name: requesterLogins
+        in: query
+        description: Comma separated list of requester logins
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: export
+        in: query
+        description: Export results to a file
+        schema:
+          type: boolean
+          default: false
+      - name: startDate
+        in: query
+        description: Start date in epoch time. Default value is 31 days before the endDate
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        description: End date in epoch time. Default value is current time
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: startIndex
+        in: query
+        description: Starting index of the results
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        description: Number of results per page
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: locale
+        in: query
+        description: if specified, on export the csv headers will be translated to a given locale
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                type: string
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found
+  /api/v3/audit/provisioning/deleted/environments:
+    get:
+      tags:
+      - audit-v3
+      summary: Get Environment Provisioning reports for deleted Environments
+      description: 'Gets a Environment Provisioning Report for deleted Environments: A report detailing the type of request, the requester, the target Environment, and the date of the request
+
+
+        Permissions:
+
+        The logged-in-user must have FDAdmin.'
+      operationId: getDeletedEnvironmentsProvisioningReport
+      parameters:
+      - name: environmentId
+        in: query
+        description: UUID of the Environment (only one UUID entry can have a value)
+        schema:
+          type: string
+          format: uuid
+      - name: customerId
+        in: query
+        description: UUID of the Customer (only one UUID entry can have a value)
+        schema:
+          type: string
+          format: uuid
+      - name: domainId
+        in: query
+        description: UUID of the Domain (only one UUID entry can have a value)
+        schema:
+          type: string
+          format: uuid
+      - name: requesterLogins
+        in: query
+        description: Comma separated list of requester logins
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: export
+        in: query
+        description: Export results to a file
+        schema:
+          type: boolean
+          default: false
+      - name: startDate
+        in: query
+        description: Start date in epoch time. Default value is 31 days before the endDate
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        description: End date in epoch time. Default value is current time
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: startIndex
+        in: query
+        description: Starting index of the results
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        description: Number of results per page
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: locale
+        in: query
+        description: if specified, on export the csv headers will be translated to a given locale
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                type: string
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Environment not found
+  /api/v3/audit/provisioning/domains/{domainName}:
+    get:
+      tags:
+      - audit-v3
+      summary: Get Domain Provisioning reports
+      description: 'Gets a Domain Provisioning Report for Domain provisioning actions: A report detailing the type of request, the requester, the target Domain, and the date of the request
+
+
+        URL Path Parameters:
+
+        domainName: Name of the domain
+
+
+        Permissions:
+
+        The logged-in-user must be an Apptio user AND have either Frontdoor-level manageDomain (and manageExternal if the Domain is external) or have manageDomain in some Environment of the Domain'
+      operationId: getDomainProvisioningReport_1
+      parameters:
+      - name: domainName
+        in: path
+        description: Name of the Domain
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: requesterLogins
+        in: query
+        description: Comma separated list of requester logins
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        description: Comma separated list of excluded RequestTypes
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: export
+        in: query
+        description: Export results to a file
+        schema:
+          type: boolean
+          default: false
+      - name: startDate
+        in: query
+        description: Start date in epoch time. Default value is 31 days before the endDate
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        description: End date in epoch time. Default value is current time
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: startIndex
+        in: query
+        description: Starting index of the results
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        description: Number of results per page
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: locale
+        in: query
+        description: if specified, on export the csv headers will be translated to a given locale
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                type: string
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found
+  /api/v3/audit/environment/environmentaccess/{envId}:
+    get:
+      tags:
+      - audit-v3
+      summary: Get EnvironmentAccessReport for an Environment
+      description: 'Gets EnvironmentAccessReport for the specified environment
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to target in search
+
+
+        Query Parameters:
+
+        startDate: (Optional) Start of range for report in epoch time. Default value is 31 days before the endDate
+
+        endDate: (Optional) End of range for report in epoch time. Default value is current time
+
+        requesterLogins: (Optional) Filter on the login of the user making a request
+
+        targetUsers: (Optional) Filter on the login of the targeted user
+
+        exclusions: (Optional) Filter by excluding request types from report
+
+        excludeInsideRequesters: (Optional) boolean flag for excluding requesters inside the domain of this environment''s customer
+
+        excludeInsideUsers: (Optional) boolean flag for excluding target users inside the domain of this environment''s customer
+
+        startIndex: (Optional) Starting index for pagination. Defaults to 0
+
+        pageSize: (Optional) Number of entries per page. Defaults to 100
+
+        Returns:
+
+        EnvironmentAccessReport for the specified environment
+
+
+        Permissions:
+
+        To READ EnvironmentAccessReport, the logged in User must have permissions to UPDATE this environment or the logged in User must have the MSP Admin role on the MSP Provider environment in the parent domain. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: getEnvironmentAccessReportv3
+      parameters:
+      - name: envId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: startDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: requesterLogins
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: targetUsers
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: excludeInsideRequesters
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: excludeInsideUsers
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: targetUserDomain
+        in: query
+        schema:
+          type: string
+          default: ''
+      - name: excludedRequesterLogins
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: startIndex
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentAccessAuditEntry'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Customer or Environment not found
+  /api/v3/audit/provisioning/environments/{environmentId}:
+    get:
+      tags:
+      - audit-v3
+      summary: Get Environment Provisioning reports
+      description: 'Gets a Environment Provisioning Report for Environment provisioning actions: A report detailing the type of request, the requester, the primary target, target Environment, and the date of the request
+
+
+        URL Path Parameters:
+
+        environmentId: UUID of the Environment
+
+
+        Permissions:
+
+        The logged-in-user must be an Apptio user AND have either Frontdoor-level manageEnvironment (and manageExternal if the Environment is external) or have manageEnvironment in the Environment or the MSP Admin role on the MSP Provider environment in the parent domain.'
+      operationId: getEnvironmentProvisioningReport_1
+      parameters:
+      - name: environmentId
+        in: path
+        description: UUID of the Environment
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: requesterLogins
+        in: query
+        description: Comma separated list of requester logins
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        description: Comma separated list of excluded RequestTypes
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: export
+        in: query
+        description: Export results to a file
+        schema:
+          type: boolean
+          default: false
+      - name: startDate
+        in: query
+        description: Start date in epoch time. Default value is 31 days before the endDate
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        description: End date in epoch time. Default value is current time
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: startIndex
+        in: query
+        description: Starting index of the results
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        description: Number of results per page
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: locale
+        in: query
+        description: if specified, on export the csv headers will be translated to a given locale
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                type: string
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Environment not found
+  /api/v3/audit/domain/oauthclientauthorization/{domainName}:
+    get:
+      tags:
+      - audit-v3
+      summary: Get OAuth Client Authorization Report for a Domain
+      description: 'This report contains OAuth client authorization actions (token grants and authorizations) for a given domain. The data is sourced from the oauth_audit_auth_log table. The actions include the following: OAUTH_CLIENT_CREDENTIALS_TOKEN_GRANT, OAUTH_AUTHORIZATION_CODE_TOKEN_GRANT,
+
+        OAUTH_REFRESH_TOKEN_TOKEN_GRANT, OAUTH_AUTHORIZE, OAUTH_AUTHORIZE_APPROVE
+
+
+        URL Path Parameters:
+
+        domainName: name of the Domain to target in search
+
+
+        Query Parameters:
+
+        startDate: (Optional) Start of range for report in epoch time. Default value is 31 days before the endDate
+
+        endDate: (Optional) End of range for report in epoch time. Default value is current time
+
+        requesterLogins: (Optional) Filter on the login of the user making a request
+
+        exclusions: (Optional) Filter by excluding request types from report
+
+        startIndex: (Optional) Starting index for pagination. Defaults to 0
+
+        pageSize: (Optional) Number of entries per page. Defaults to 100
+
+        Returns:
+
+        OAuthClientAuthorizationDomainReport for the specified domain
+
+
+        Permissions:
+
+        To READ this Report, the logged in User must be an Apptian'
+      operationId: getOAuthClientAuthorizationDomainReportv3
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: startDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: requesterLogins
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: startIndex
+        in: query
+        required: true
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        required: true
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAuthClientAuthorizationDomainAuditEntry'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found
+  /api/v3/audit/environment/oauthclientauthorization/{envId}:
+    get:
+      tags:
+      - audit-v3
+      summary: Get OAuth Client Authorization Report for an Environment
+      description: 'Gets an OAuth Client Authorization Report for OAuth clients of the specified environment: A report detailing OAuth client access management actions including environment user assignments and environment role assignments. The actions include the following: OAUTH_CLIENT_ENV_USER_CREATE, OAUTH_CLIENT_ENV_USER_DELETE, OAUTH_CLIENT_ENV_USER_UPDATE, OAUTH_ENV_ROLE_CREATE, OAUTH_ENV_ROLE_UPDATE, OAUTH_ENV_ROLE_DELETE, OAUTH_USER_ACCESS_DELETE (legacy, no longer recorded)
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to target in search
+
+
+        Query Parameters:
+
+        startDate: (Optional) Start of range for report in epoch time. Default value is 31 days before the endDate
+
+        endDate: (Optional) End of range for report in epoch time. Default value is current time
+
+        requesterLogins: (Optional) Filter on the login of the user making a request
+
+        exclusions: (Optional) Filter by excluding request types from report
+
+        startIndex: (Optional) Starting index for pagination. Defaults to 0
+
+        pageSize: (Optional) Number of entries per page. Defaults to 100
+
+        Returns:
+
+        OAuthClientAuthorizationReport for the specified environment
+
+
+        Permissions:
+
+        To READ this Report, the logged in User must must be an Apptian'
+      operationId: getOAuthClientAuthorizationReportByEnvironment
+      parameters:
+      - name: envId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: startDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: requesterLogins
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: startIndex
+        in: query
+        required: true
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        required: true
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAuthClientAuthorizationAuditEntry'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Customer or Environment not found
+  /api/v3/audit/domain/oauthclientmgmt/{domainName}:
+    get:
+      tags:
+      - audit-v3
+      summary: Get OAuth Client Management Report for a Domain
+      description: 'This report contains the OAuth Client management actions for a given domain. The actions include the following: OAUTH_CLIENT_CREATE, OAUTH_CLIENT_DELETE, OAUTH_CLIENT_UPDATE, OAUTH_CLIENT_SECRET_CREATE, OAUTH_CLIENT_SECRET_DELETE, OAUTH_CLIENT_DOMAIN_ROLE_CREATE, OAUTH_CLIENT_DOMAIN_ROLE_UPDATE, OAUTH_CLIENT_DOMAIN_ROLE_DELETE
+
+
+        URL Path Parameters:
+
+        domainName: name of the Domain to target in search
+
+
+        Query Parameters:
+
+        startDate: (Optional) Start of range for report in epoch time. Default value is 31 days before the endDate
+
+        endDate: (Optional) End of range for report in epoch time. Default value is current time
+
+        requesterLogins: (Optional) Filter on the login of the user making a request
+
+        exclusions: (Optional) Filter by excluding request types from report
+
+        startIndex: (Optional) Starting index for pagination. Defaults to 0
+
+        pageSize: (Optional) Number of entries per page. Defaults to 100
+
+        Returns:
+
+        OAuthClientManagementReport for the specified domain
+
+
+        Permissions:
+
+        To READ this Report, the logged in User must be an Apptian'
+      operationId: getOAuthClientMgmtReportv3
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: startDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: requesterLogins
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: startIndex
+        in: query
+        required: true
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        required: true
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAuthClientMgmtAuditEntry'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Domain not found
+  /api/v3/audit/environment/userauthorization/{envId}:
+    get:
+      tags:
+      - audit-v3
+      summary: Get UserAuthorizationReport for an Environment
+      description: 'Gets an UserAuthorizationReport for users of the specified environment: A report detailing the roles of an EnvironmentUser, who granted their access, and when. This version of the endpoint always returns a separate row for each role of an environment user.
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to target in search
+
+
+        Query Parameters:
+
+        targetUsers: (Optional) users in this environment to generate a report for. Defaults to all
+
+        excludeInsideUsers: (Optional) boolean flag for excluding target users inside the domain of this environment''s customer
+
+        start: (Optional) Index at which to get the next page of results. Defaults to 0
+
+        pageSize: (Optional) Amount of Users to return. Defaults to 100. Maximum for this report is 250.
+
+        Returns:
+
+        UserAuthorizationReport for the specified environment
+
+
+        Permissions:
+
+        To READ UserAuthorizationReport, the logged in User must have permissions to UPDATE this environment or the logged in User must have the MSP Admin role on the MSP Provider environment in the parent domain. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: getUserAuthorizationReportByEnvironment_1
+      parameters:
+      - name: envId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: targetUsers
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: excludeInsideUsers
+        in: query
+        required: true
+        schema:
+          type: boolean
+          default: false
+      - name: start
+        in: query
+        required: true
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        required: true
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAuthorizationAuditEntry'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Customer or Environment not found
+  /api/v3/audit/domain/usermgmt/{domainName}:
+    get:
+      tags:
+      - audit-v3
+      summary: Get User Management Report for a Domain
+      description: 'This report contains the user management actions for a given domain. The user actions include the following: USER_CREATE, USER_ACTIVATE, USER_DEACTIVATE, USER_LOCK, USER_UNLOCK, USER_CHANGE_PASSWORD, USER_RESET_PASSWORD_REQUEST, USER_RESET_PASSWORD, USER_UPDATE, USER_DELETE, USER_CHANGE_ACCOUNT_TYPE, SSO_USER_CREATE
+
+
+        URL Path Parameters:
+
+        domainName: name of the Domain to target in search
+
+
+        Query Parameters:
+
+        startDate: (Optional) Start of range for report in epoch time. Default value is 31 days before the endDate
+
+        endDate: (Optional) End of range for report in epoch time. Default value is current time
+
+        requesterLogins: (Optional) Filter on the login of the user making a request
+
+        targetUsers: (Optional) Filter on the login of the targeted user
+
+        exclusions: (Optional) Filter by excluding request types from report
+
+        excludeInsideRequesters: (Optional) boolean flag for excluding requesters inside the target domain
+
+        startIndex: (Optional) Starting index for pagination. Defaults to 0
+
+        pageSize: (Optional) Number of entries per page. Defaults to 100
+
+        Returns:
+
+        UserManagementReport for the specified domain
+
+
+        Permissions:
+
+        To READ this Report, the logged in User must have permissions to UPDATE this domain or have the MSP Admin role on the MSP Provider environment in the parent domain. Toupdate an authentication Domain, the logged in User must have Frontdoor level permissions.
+
+        - manageDomain allows for UPDATE of any internal authentication Domain
+
+        - manageDomain and manageExternal allows for UPDATE of any authentication Domain'
+      operationId: getUserMgmtReportv3
+      parameters:
+      - name: domainName
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: startDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: endDate
+        in: query
+        schema:
+          type: object
+          properties:
+            asLong:
+              type: integer
+              format: int64
+            empty:
+              type: boolean
+            present:
+              type: boolean
+      - name: requesterLogins
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: targetUsers
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: exclusions
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: excludeInsideRequesters
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: startIndex
+        in: query
+        required: true
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        required: true
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      responses:
+        '200':
+          description: Requested report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserMgmtAuditEntry'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Environment not found
+components:
+  schemas:
+    UserMgmtAuditEntry:
+      type: object
+      properties:
+        requesterLogin:
+          type: string
+        domainName:
+          type: string
+        targetUser:
+          type: string
+        requestType:
+          type: string
+        requestDate:
+          type: integer
+          format: int64
+    OAuthClientAuthorizationAuditEntry:
+      type: object
+      properties:
+        requesterLogin:
+          type: string
+        targetOAuthClient:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        requestType:
+          type: string
+        environment:
+          type: string
+        requestDate:
+          type: integer
+          format: int64
+    OAuthClientMgmtAuditEntry:
+      type: object
+      properties:
+        domainName:
+          type: string
+        primaryTargetId:
+          type: string
+        primaryTargetType:
+          type: string
+        requesterLogin:
+          type: string
+        requestType:
+          type: string
+        requestDate:
+          type: integer
+          format: int64
+    StringSetParam:
+      type: object
+    UserAuthorizationAuditEntry:
+      type: object
+      properties:
+        environment:
+          type: string
+        userLogin:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrantEntry'
+        customRoles:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrantEntry'
+    EnvironmentAccessAuditEntry:
+      type: object
+      properties:
+        requesterLogin:
+          type: string
+        targetUser:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        custom_roles:
+          type: array
+          items:
+            type: string
+        requestType:
+          type: string
+        environment:
+          type: string
+        roleSources:
+          type: object
+          additionalProperties:
+            type: string
+        customRoleSources:
+          type: object
+          additionalProperties:
+            type: string
+        operationSource:
+          type: string
+        justification:
+          type: string
+        requestDate:
+          type: integer
+          format: int64
+        expiration:
+          type: integer
+          format: int64
+    OAuthClientAuthorizationDomainAuditEntry:
+      type: object
+      properties:
+        client:
+          type: string
+        user:
+          type: string
+        requestType:
+          type: string
+        requestDate:
+          type: integer
+          format: int64
+    ApptioAuthorizedAccessAuditEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        targetUser:
+          type: string
+        requesterLogin:
+          type: string
+        requestType:
+          type: string
+        targetEnvironment:
+          type: string
+        justification:
+          type: string
+        ssoGroups:
+          type: string
+        requestDate:
+          type: integer
+          format: int64
+        expiration:
+          type: integer
+          format: int64
+    GrantEntry:
+      type: object
+      properties:
+        roleName:
+          type: string
+        grantedBy:
+          type: string
+        grantDate:
+          type: integer
+          format: int64
+        requestType:
+          type: string
+        source:
+          type: string
+        justification:
+          type: string
+        expiration:
+          type: integer
+          format: int64
+    AuthenticationAuditEntry:
+      type: object
+      properties:
+        requesterLogin:
+          type: string
+        domainName:
+          type: string
+        environment:
+          type: string
+        application:
+          type: string
+        targetUser:
+          type: string
+        requestType:
+          type: string
+        persona:
+          type: string
+        requestDate:
+          type: integer
+          format: int64
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

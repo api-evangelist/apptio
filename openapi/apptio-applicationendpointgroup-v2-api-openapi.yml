@@ -1,0 +1,481 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Applicationendpointgroup V2 API
+  description: Operations for application endpoint groups
+tags:
+- name: applicationendpointgroup-v2
+  description: Operations for application endpoint groups
+paths:
+  /api/v2/environments/{environmentId}/applicationendpointgroups/{applicationEndpointGroupId}/assigntogroup:
+    post:
+      tags:
+      - applicationendpointgroup-v2
+      summary: Assign a group to an Application
+      description: 'Assign a group to an Application
+
+        If the endpointName is specified in the request body then the group is assigned to the endpoint, otherwise it is assigned to the environment application
+
+
+        Path Parameters:
+
+        environmentId: The Environment ID
+
+        groupId: The Group ID
+
+
+        JSON Parameters:
+
+        applicationId: the Application ID to which the group should be assigned
+
+        endpointName: the Application endpoint to which the group should be assigned
+
+
+        Permissions:
+
+        To assign a group to an Application, the logged in User must have permissions to UPDATE this environment or have the MSP Admin role on the MSP Provider environment in the parent domain. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: assignToGroup
+      parameters:
+      - name: environmentId
+        in: path
+        description: UUID of the Environment
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: applicationEndpointGroupId
+        in: path
+        description: UUID of the ApplicationEndpointGroup
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndpointGroupAssignment'
+        required: true
+      responses:
+        '200':
+          description: Group assigned to application
+        '404':
+          description: Environment NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/environments/{environmentId}/applicationendpointgroups:
+    get:
+      tags:
+      - applicationendpointgroup-v2
+      summary: Gets all ApplicationEndpointGroups for an Environment
+      description: 'Gets a list of ApplicationEndpointGroups for the specified Environment.
+
+
+        URL Path Parameters:
+
+        environmentId: UUID of the specified environment
+
+
+        Returns:
+
+        List of ApplicationEndpointGroups found for the Environment
+
+
+        Permissions:
+
+        The logged in User must have permissions to READ this ApplicationEndpointGroup. A User can READ an ApplicationEndpointGroup if they have the a Role granted to them on the Environment that the ApplicationEndpointGroup belongs to or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ of application Endpoints groups the following sets of environments.
+
+        - manageEndpoint allows for READ on any internal non-production Environment
+
+        - manageEndpoint and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEndpoint and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEndpoint, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment'
+      operationId: getApplicationEndpointGroups
+      parameters:
+      - name: environmentId
+        in: path
+        description: UUID of the Environment
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Requested list of ApplicationEndpoint
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationEndpointGroup'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    post:
+      tags:
+      - applicationendpointgroup-v2
+      summary: Create an ApplicationEndpointGroup
+      description: 'Creates an ApplicationEndpointGroup in an Environment
+
+        Requires the name and environment_id to be specified
+
+
+        URL Path Parameters:
+
+        environmentId: UUID of the environment
+
+
+        JSON Parameters:
+
+        name: name of the group
+
+        description: (optional) description of the group
+
+        environment_id: The ID of the Environment to which this group belongs
+
+
+        Returns:
+
+        Created ApplicationEndpointGroup Object
+
+
+        Permissions:
+
+        To create an ApplicationEndpointGroup, the logged in User must have the ''manageEndpoint'' permission granted to them on the Environment or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for CREATE of application Endpoint groups the following sets of environments.
+
+        - manageEndpoint allows for CREATE on any internal non-production Environment
+
+        - manageEndpoint and manageExternal allows for CREATE on any non-production Environment (internal or external)
+
+        - manageEndpoint and manageProduction allows for CREATE on any internal Environment (production or non-production)
+
+        - manageEndpoint, manageExternal and manageProduction allows for CREATE on all Environments'
+      operationId: createApplicationEndpointGroup
+      parameters:
+      - name: environmentId
+        in: path
+        description: UUID of the Environment
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationEndpointGroup'
+        required: true
+      responses:
+        '201':
+          description: ApplicationEndpointGroup created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationEndpointGroup'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/environments/{environmentId}/applicationendpointgroups/{applicationEndpointGroupId}:
+    get:
+      tags:
+      - applicationendpointgroup-v2
+      summary: Get an ApplicationEndpointGroup
+      description: 'Gets an ApplicationEndpointGroup
+
+
+        URL Path Parameters:
+
+        environmentId: UUID of the Environment
+
+        applicationEndpointGroupId: UUID of the ApplicationEndGroup
+
+
+        Returns:
+
+        ApplicationEndpointGroup object found
+
+
+        Permissions:
+
+        The logged in User must have permissions to READ this ApplicationEndpointGroup. A User can READ an ApplicationEndpointGroup if they have the a Role granted to them on the Environment that the ApplicationEndpointGroup belongs to or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ of application Endpoint groups the following sets of environments.
+
+        - manageEndpoint allows for READ on any internal non-production Environment
+
+        - manageEndpoint and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEndpoint and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEndpoint, manageExternal and manageProduction allows for READ on all Environments'
+      operationId: getApplicationEndpointGroup
+      parameters:
+      - name: environmentId
+        in: path
+        description: UUID of the Environment
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: applicationEndpointGroupId
+        in: path
+        description: UUID of the ApplicationEndpointGroup
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Gets an ApplicationEndpointGroup
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationEndpointGroup'
+    put:
+      tags:
+      - applicationendpointgroup-v2
+      summary: Update an ApplicationEndpointGroup
+      description: 'Updates an ApplicationEndpointGroup
+
+        To clear a field, submit an empty value
+
+
+        URL Path Parameters:
+
+        environmentId: UUID of the Environment
+
+        applicationEndpointGroupId: UUID of the ApplicationEndGroup
+
+
+        JSON Parameters:
+
+        id: (Key) the ID of ApplicationEndpointGroup
+
+        name: (optional) The name of the ApplicationEndpointGroup
+
+        description: (optional) The description of the ApplicationEndpointGroup
+
+
+        Returns:
+
+        Updated ApplicationEndpointGroup Object
+
+
+        Permissions:
+
+        To update an ApplicationEndpointGroup, the logged in User must have the ''manageEndpoint'' permission granted to them on the Environment or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE of application Endpoint group the following sets of environments.
+
+        - manageEndpoint allows for UPDATE on any internal non-production Environment
+
+        - manageEndpoint and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEndpoint and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEndpoint, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: updateApplicationEndpointGroup
+      parameters:
+      - name: environmentId
+        in: path
+        description: UUID of the Environment
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: applicationEndpointGroupId
+        in: path
+        description: UUID of the ApplicationEndpointGroup
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationEndpointGroup'
+        required: true
+      responses:
+        '200':
+          description: ApplicationEndpointGroup updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationEndpointGroup'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: ApplicationEndpointGroup specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    delete:
+      tags:
+      - applicationendpointgroup-v2
+      summary: Delete an ApplicationEndpointGroup
+      description: 'Deletes an ApplicationEndpointGroup from an Environment
+
+
+        URL Path Parameters:
+
+        environmentId: UUID of the Environment
+
+        applicationEndpointGroupId: UUID of the ApplicationEndGroup
+
+
+        Permissions:
+
+        To delete an ApplicationEndpointGroup, the logged in User must have the ''manageEndpoint'' permission granted to them on the Environment or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for DELETE of application Endpoint group the following sets of environments.
+
+        - manageEndpoint allows for DELETE on any internal non-production Environment
+
+        - manageEndpoint and manageExternal allows for DELETE on any non-production Environment (internal or external)
+
+        - manageEndpoint and manageProduction allows for DELETE on any internal Environment (production or non-production)
+
+        - manageEndpoint, manageExternal and manageProduction allows for DELETE on all Environments'
+      operationId: deleteApplicationEndpointGroup
+      parameters:
+      - name: environmentId
+        in: path
+        description: UUID of the Environment
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: applicationEndpointGroupId
+        in: path
+        description: UUID of the ApplicationEndpointGroup
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: ApplicationEndpointGroup deleted
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: ApplicationEndpointGroup specified does not exist
+  /api/v2/environments/{environmentId}/applicationendpointgroups/{applicationEndpointGroupId}/removefromgroup:
+    post:
+      tags:
+      - applicationendpointgroup-v2
+      summary: Removes a group from the Application
+      description: 'Removes a group from the Application. If the endpointName is specified in the request body then the group is removed from the endpoint, otherwise it is removed from the environment application
+
+
+        URL Path Parameters:
+
+        environmentId: UUID of the Environment
+
+        applicationEndpointGroupId: UUID of the ApplicationEndGroup
+
+
+        JSON Parameters:
+
+        applicationId: the Application ID from which the group should be removed
+
+        endpointName: the Application endpoint from which the group should be removed
+
+
+        Permissions:
+
+        To remove a group to an Application, the logged in User must have permissions to UPDATE this environment or have the MSP Admin role on the MSP Provider environment in the parent domain. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: removeFromGroup
+      parameters:
+      - name: environmentId
+        in: path
+        description: UUID of the Environment
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: applicationEndpointGroupId
+        in: path
+        description: UUID of the ApplicationEndpointGroup
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndpointGroupAssignment'
+        required: true
+      responses:
+        '200':
+          description: Group removed from application
+        '404':
+          description: Environment NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+components:
+  schemas:
+    ApplicationEndpointGroup:
+      required:
+      - environmentId
+      - id
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        environmentId:
+          type: string
+          format: uuid
+    EndpointGroupAssignment:
+      required:
+      - applicationId
+      type: object
+      properties:
+        applicationId:
+          type: string
+          format: uuid
+        endpointName:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

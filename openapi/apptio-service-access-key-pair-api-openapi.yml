@@ -1,0 +1,212 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio service access key pair API
+  description: Operations for service access key pair
+tags:
+- name: service access key pair
+  description: Operations for service access key pair
+paths:
+  /api/v2/serviceaccesskeypair:
+    post:
+      tags:
+      - service access key pair
+      summary: Create Service Access Key Pair
+      description: 'Creates Service Access Key Pair
+
+
+        Returns:
+
+        Service Access Key Pair object created.
+
+
+        Optional Query Parameters:
+
+        deleteOldestPair: Deletes oldest key pair if 2 key pairs already exist. Defaults to false
+
+        JSON Parameters:
+
+        serviceAccessKeyId: id of the service access key
+
+        Permissions:
+
+        To CREATE Service Access Key Pair, the logged in user must have manageRole on the Frontdoor environmentor have FDAppEngineer on the Frontdoor environment and be a member of a bluegroup for the service''s application type if one is set. A service can also create its own key pair.'
+      operationId: createServiceAccessKeyPair
+      parameters:
+      - name: deleteOldestPair
+        in: query
+        schema:
+          type: boolean
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceAccessKeyPair'
+        required: true
+      responses:
+        '201':
+          description: Service Access Key Pair created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceAccessKeySecret'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: Number of allowed keys pairs exceeded
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    delete:
+      tags:
+      - service access key pair
+      summary: Delete a ServiceAccessKeyPair
+      description: 'Deletes a ServiceAccessKeyPair
+
+
+        JSON Parameters:
+
+        id: id of the ServiceAccessKeyPair being deleted
+
+        Permissions:
+
+        To DELETE ServiceAccessKeyPairs, the logged in user must have manageRole on the Frontdoor environmentor have FDAppEngineer on the Frontdoor environment and be a member of a bluegroup for the service''s application type if one is set. A service can also create its own key pair.'
+      operationId: deleteServiceAccessKeyPair
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceAccessKeyPair'
+        required: true
+      responses:
+        '204':
+          description: ServiceAccessKeyPair deleted
+        '404':
+          description: ServiceAccessKeyPair specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/serviceaccesskeypair/{id}:
+    get:
+      tags:
+      - service access key pair
+      summary: Get Service Access Key Pair with specified ID
+      description: 'Get Service Access Key Pair with specified ID
+
+
+        URL Path Parameters:
+
+        id: id of the Service Access Key Pair to retrieve
+
+
+        Returns:
+
+        Service Access Key Pair object found.
+
+
+        Permissions:
+
+        To READ ServiceAccessKeyPairs, the logged in user must be an Apptian.'
+      operationId: getServiceAccessKeyPair
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Requested Service Access Key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceAccessKeyPair'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Service Access Key Pair with that id does not exist.
+        '401':
+          description: You are not authorized to make this call. Ensure proper authentication headers are set.
+  /api/v2/serviceaccesskeypairs/{accessKeyId}:
+    get:
+      tags:
+      - service access key pair
+      summary: Get all Service Access Keys associated with service key
+      description: 'Get all Service Access Keys associated with service key
+
+
+        Returns:
+
+        Service Access Key Pair objects found.
+
+        URL Path Parameters:
+
+        accessKeyId: id of the Service Access Key
+
+
+        Permissions:
+
+        To READ ServiceAccessKeyPairs, the logged in user must be an Apptian.'
+      operationId: getServiceAccessKeyPairsAssociatedWithKey
+      parameters:
+      - name: accessKeyId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Requested Service Access Key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceAccessKeyPair'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '401':
+          description: You are not authorized to make this call. Ensure proper authentication headers are set.
+components:
+  schemas:
+    ServiceAccessKeyPair:
+      required:
+      - id
+      - serviceAccessKeyId
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        serviceAccessKeyId:
+          type: string
+          format: uuid
+        lastLogin:
+          type: string
+          format: date-time
+        lastFailedLogin:
+          type: string
+          format: date-time
+        expirationDate:
+          type: string
+          format: date-time
+    ServiceAccessKeySecret:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        serviceAccessKeyId:
+          type: string
+          format: uuid
+        secret:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

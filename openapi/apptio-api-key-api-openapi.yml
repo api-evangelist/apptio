@@ -1,0 +1,101 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Apikey API
+  description: Operations for Api Keys
+tags:
+- name: API Key
+  description: Operations for Api Keys
+paths:
+  /api/v2/apikeys/user/{userLoginOrId}:
+    get:
+      tags:
+      - API Key
+      summary: Gets the ApiKeys for a User
+      description: 'Gets the ApiKeys for a Use.
+
+
+        Returns:
+
+        ApiResponse> of ApiKeys that belong to the User.
+
+
+        Permissions:
+
+        A User can read APIKeys on their own account. A User can also read APIKeys under another Users account if they have permissions to UPDATE the User under which the APIKey is being created or if they have the MSP Admin role on the MSP Provider environment in the parent domain. A User can UPDATE Users of an authentication Domain if they have the ''manageUser'' permission on any Environment under a Customer who has the same authentication Domain and they belong to the same authentication Domain as the User, or they have the ''manageDomainUser'' permission on any Environment under a Customer who has the same Authentication Domain as the User.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of Authentication Domains.
+
+        - manageUser allows for UPDATE of any internal authentication Domain.
+
+        - manageUser and manageExternal allows for UPDATE of any authentication Domain.'
+      operationId: getApiKeysForUser_1
+      parameters:
+      - name: userLoginOrId
+        in: path
+        description: Login or UUID of the User
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      responses:
+        '200':
+          description: ApiKeys for User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiKey'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: ApiKeys not found
+components:
+  schemas:
+    ApiKeyPair:
+      type: object
+      properties:
+        createdDate:
+          type: integer
+          format: int64
+        expirationDate:
+          type: integer
+          format: int64
+        id:
+          type: string
+          format: uuid
+        apiKeyId:
+          type: string
+          format: uuid
+    ApiKey:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        login:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        rotationPolicy:
+          type: string
+        disabled:
+          type: boolean
+        apiKeyPairs:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/ApiKeyPair'
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

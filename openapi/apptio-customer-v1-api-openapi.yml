@@ -1,0 +1,751 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Customer V1 API
+  description: Operations for Customers
+tags:
+- name: customer-v1
+  description: Operations for Customers
+paths:
+  /api/customer:
+    put:
+      tags:
+      - customer-v1
+      summary: Update a Customer
+      description: 'Updates a Customer. Requires Customer Name to find Customer to update.
+
+        Any optional fields that are not specified will not be updated. To clear a field, submit an empty value.
+
+
+        JSON Parameters:
+
+        name: (Key) Name of the Customer
+
+        Returns:
+
+        Customer object that was updated
+
+
+        Permissions:
+
+        To update a Customer, the logged in User must have Frontdoor level permissions.
+
+        - manageCustomer allows for UPDATE of any internal Customer
+
+        - manageCustomer and manageExternal allows for UPDATE of any Customer (internal or external)'
+      operationId: updateCustomer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Customer'
+        required: true
+      responses:
+        '200':
+          description: Customer updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '400':
+          description: Invalid request data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Customer not found
+    post:
+      tags:
+      - customer-v1
+      summary: Create a Customer
+      description: 'Create a Customer. Customer''s internal/external status will be the same as the Domain in which it is created.
+
+
+        JSON Parameters:
+
+        name: Name of the Customer
+
+        domain: Name of the Domain Customer should be created on
+
+        applications: (Optional) JSON array of CustomerApplication objects to entitle to the Customer. Defaults to an empty array
+
+        ibmIdentifiers: (Optional) object with two properties, ICNs and mpp_ids. Each is an array of strings used to identify a customer with IBM
+
+
+        Returns:
+
+        Customer object that was created
+
+
+        Constraints:
+
+        Customer name must be unique
+
+
+        Permissions:
+
+        To create a Customer, the logged in User must have Frontdoor level permissions.
+
+        - manageCustomer allows for CREATE of any internal Customer
+
+        - manageCustomer and manageExternal allows for CREATE of any Customer (internal or external)'
+      operationId: createCustomer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Customer'
+        required: true
+      responses:
+        '201':
+          description: Customer created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '400':
+          description: Invalid request data submitted
+        '403':
+          description: You do not have permission to perform this operation
+    delete:
+      tags:
+      - customer-v1
+      summary: Delete a Customer
+      description: 'Deletes a Customer. Requires Customer Name to find Customer to delete.
+
+
+        JSON Parameters:
+
+        name: (Key) Name of the Customer
+
+
+        Constraints:
+
+        Customer to delete must not have any Environments
+
+
+        Permissions:
+
+        To delete a Customer, the logged in User must have Frontdoor level permissions.
+
+        - manageCustomer allows for DELETE of any internal Customer
+
+        - manageCustomer and manageExternal allows for DELETE of any Customer (internal or external)'
+      operationId: deleteCustomer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Customer'
+        required: true
+      responses:
+        '204':
+          description: Customer deleted
+        '400':
+          description: Invalid request data submitted
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Customer not found
+  /api/customers/domain/{domainName}:
+    get:
+      tags:
+      - customer-v1
+      summary: Gets all Customers by Authentication Domain
+      description: 'Gets a list of all Customers who share the specified Authentication Domain.
+
+
+        URL Path Parameters:
+
+        domainName: Name of the Authentication Domain to read
+
+
+        Returns:
+
+        List of Customers in the specified Authentication Domain visible to the logged in User
+
+
+        Permissions:
+
+        The logged in User must be able to READ each Customer or have the MSP Admin role on the MSP Provider environment in the parent domain. A User can READ a Customer if their Authentication Domain is the same as the Customer''s OR if they have any role in the Customer''s Environment(s).
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Customers.
+
+        - readCustomer or manageCustomer allows for READ on any internal Customer
+
+        - readCustomer or manageCustomer and manageExternal allows for READ on any Customer (internal or external)'
+      operationId: getCustomersByDomain
+      parameters:
+      - name: domainName
+        in: path
+        description: Domain name unique identifier
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      responses:
+        '200':
+          description: Requested list of Customers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '400':
+          description: Invalid request data submitted
+        '404':
+          description: Domain not found
+  /api/customer/{name}:
+    get:
+      tags:
+      - customer-v1
+      summary: Get Customer by name or id
+      description: 'Gets the Customer with specified name or id.
+
+
+        URL Path Parameters:
+
+        name: Name or id of the Customer to read
+
+
+        Returns:
+
+        Customer object found
+
+
+        Permissions:
+
+        The logged in User must be able to READ each Customer. A User can READ a Customer if their Authentication Domain is the same as the Customer''s, if they have any role in the Customer''s Environment(s), or if they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Customers.
+
+        - readCustomer or manageCustomer allows for READ on any internal Customer
+
+        - readCustomer or manageCustomer and manageExternal allows for READ on any Customer (internal or external)'
+      operationId: getCustomer
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      responses:
+        '200':
+          description: Requested Customer found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '403':
+          description: You do not have the required permissions to perform this operation
+        '404':
+          description: Customer not found
+  /api/summarycustomers:
+    get:
+      tags:
+      - customer-v1
+      summary: Get summary list of all Customers
+      description: 'Gets a summary list of all Customers. A summary list contains only the name of the Customer, the Authentication Domain the Customer is a part of, and a list of Environments. The Environment objects listed are also less detailed.
+
+
+        Optional Query Parameters:
+
+        hasRole: If true, filter to only show Customers where the User has a Role in a Customer Environment. Defaults to false
+
+        canUpdate: If READ_DEPENDENTS, filter to only show Customers that contain at least one Environment the logged in User can read dependents. If WRITE_DEPENDENTS, filter to only show Customers that contain at least one Environment the logged in User can modify dependents. If READ, filter to show Customers that contain at least one Environment the logged in User can read. Defaults to READ. If hasRole is true, canUpdate is ignored
+
+
+        Permissions:
+
+        The logged in User must be able to READ each Customer. A User can READ a Customer if their Authentication Domain is the same as the Customer''s OR if they have any role in the Customer''s Environment(s).
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of Customers.
+
+        - readCustomer or manageCustomer allows for READ on any internal Customer
+
+        - readCustomer or manageCustomer and manageExternal allows for READ on any Customer (internal or external)'
+      operationId: getSummaryCustomers
+      parameters:
+      - name: hasRole
+        in: query
+        description: Filter to only show Customers where the User has a Role in a Customer Environment
+        schema:
+          type: boolean
+          default: false
+      - name: canUpdate
+        in: query
+        description: Filter to only show Customers that contain at least one Environment the logged in User can read or update dependents. Ignored when hasRole = true
+        schema:
+          type: string
+          default: READ
+      responses:
+        '200':
+          description: Requested summary list of Customers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+components:
+  schemas:
+    ApplicationEndpointGroup:
+      required:
+      - environmentId
+      - id
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        environmentId:
+          type: string
+          format: uuid
+    Customer:
+      required:
+      - name
+      type: object
+      properties:
+        domain:
+          type: string
+        createdBy:
+          type: string
+        updatedBy:
+          type: string
+        adDomain:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        environments:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Environment'
+        applications:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerApplication'
+        domainType:
+          type: string
+        external:
+          type: boolean
+        salesforce_id:
+          type: string
+        salesforce_name:
+          type: string
+        region:
+          type: string
+        csOwners:
+          maxItems: 1
+          minItems: 0
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        cso:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CSContact'
+        csa:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CSContact'
+        csm:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CSContact'
+        geo_location_block:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        ibm_identifiers:
+          $ref: '#/components/schemas/IbmIdentifiers'
+        customAuthAccessGroup:
+          type: string
+    Role:
+      required:
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        external:
+          type: boolean
+        grantable_by:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        role_filtering:
+          type: string
+        roleAlwaysShown:
+          type: boolean
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        oauthSupportedScope:
+          type: string
+          enum:
+          - ROLE_ONLY
+          - ROLE_AND_SCOPE
+    EnvironmentApplication:
+      type: object
+      properties:
+        internalName:
+          type: string
+        applicationEntitlementStatus:
+          type: string
+        id:
+          type: string
+          format: uuid
+        applicationId:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        hidden:
+          type: boolean
+        applicationType:
+          type: string
+        applicationEndpoints:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationEndpoint'
+        endpointGroup:
+          $ref: '#/components/schemas/ApplicationEndpointGroup'
+        entitlement_status:
+          type: string
+        provisioningMetadata:
+          type: object
+          additionalProperties:
+            type: string
+        hideNoAccess:
+          type: boolean
+        softDeleteDate:
+          type: string
+          format: date-time
+        features:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Feature'
+    CustomerApplication:
+      type: object
+      properties:
+        application:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        features:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Feature'
+    User:
+      required:
+      - domain
+      - email
+      - login
+      type: object
+      properties:
+        accountTypeEnum:
+          type: string
+          writeOnly: true
+          enum:
+          - SERVICE
+          - STANDARD
+          - LOCAL
+          - OAUTH_CLIENT
+          - UNKNOWN
+        id:
+          type: string
+          format: uuid
+        login:
+          maxLength: 80
+          minLength: 1
+          type: string
+        active:
+          type: boolean
+        full:
+          type: string
+        email:
+          type: string
+        persona:
+          type: string
+        forcePwdChange:
+          type: boolean
+        domain:
+          type: string
+        failedLoginCount:
+          type: integer
+          format: int32
+        lastSuccessfulLogin:
+          type: string
+          format: date-time
+        lastPasswordChange:
+          type: string
+          format: date-time
+        lastFailedLogin:
+          type: string
+          format: date-time
+        lastLoginOrApiKeyLogin:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        createdOn:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+        accountType:
+          type: string
+        external:
+          type: boolean
+        lockedUntil:
+          type: string
+          format: date-time
+        accountStatus:
+          type: string
+        ssoGroups:
+          type: array
+          items:
+            type: string
+        userEntitlements:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserEntitlement'
+    CustomRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        environment:
+          type: string
+          format: uuid
+    CSContact:
+      type: object
+      properties:
+        email:
+          type: string
+        name:
+          type: string
+    IbmIdentifiers:
+      type: object
+      properties:
+        ICNs:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        mpp_ids:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    Environment:
+      type: object
+      properties:
+        updatedBy:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        applications:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/EnvironmentApplication'
+        customRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        customer:
+          type: string
+        createdBy:
+          type: string
+        external:
+          type: boolean
+        production:
+          type: boolean
+        ignoreDomainDefaultRole:
+          type: boolean
+        endpointGroups:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationEndpointGroup'
+        environment_category:
+          type: string
+        category:
+          type: string
+        supportedLangs:
+          uniqueItems: true
+          type: array
+          readOnly: true
+          items:
+            type: string
+        lastAccessed:
+          type: string
+          format: date-time
+        oauthEnabled:
+          type: boolean
+        preventAuthorizedAccess:
+          type: boolean
+    Feature:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    ApplicationEndpoint:
+      type: object
+      properties:
+        visibleDefaultRoles:
+          uniqueItems: true
+          type: array
+          writeOnly: true
+          items:
+            $ref: '#/components/schemas/Role'
+        visibleCustomRoles:
+          uniqueItems: true
+          type: array
+          writeOnly: true
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        environment_application_id:
+          type: string
+          format: uuid
+        environment_id:
+          type: string
+          format: uuid
+        application_id:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
+          format: int32
+        visibleRoles:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        hiddenFromNav:
+          type: boolean
+        endpointGroup:
+          $ref: '#/components/schemas/ApplicationEndpointGroup'
+    UserEntitlement:
+      required:
+      - entitlementType
+      - entitlementValue
+      type: object
+      properties:
+        login:
+          type: string
+        entitlementType:
+          type: string
+        entitlementValue:
+          type: string
+    Permission:
+      type: object
+      properties:
+        validBefore:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        validFrom:
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        external:
+          type: boolean
+        defaultRoleOnly:
+          type: boolean
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

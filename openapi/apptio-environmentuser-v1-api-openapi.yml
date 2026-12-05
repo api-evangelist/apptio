@@ -1,0 +1,1144 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Environmentuser V1 API
+  description: Operations for EnvironmentsUsers
+tags:
+- name: environmentuser-v1
+  description: Operations for EnvironmentsUsers
+paths:
+  /api/environmentusers/{userId}:
+    get:
+      tags:
+      - environmentuser-v1
+      summary: Get all EnvironmentUsers for a User
+      description: 'Gets a list of EnvironmentUser objects for a given User.
+
+
+        URL Path Parameters:
+
+        userId: Login or UUID of the User to read
+
+
+        Returns:
+
+        List of EnvironmentUser objects for the User specified
+
+
+        Constraints:
+
+        Only EnvironmentUser objects on Environments that the logged in User can see will be shown.
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment'
+      operationId: getEnvironmentUsersForUser
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      responses:
+        '200':
+          description: Roles for all 'visible' Environments a User has access to
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUser'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: User not found
+  /api/environmentusers:
+    post:
+      tags:
+      - environmentuser-v1
+      summary: Adds Roles or CustomRoles to a set of new or existing EnvironmentUsers
+      description: 'Adds Roles and Custom Roles for a set of EnvironmentUsers.
+
+        Users that do not have a corresponding EnvironmentUser on the Environment will have EnvironmentUsers created.
+
+
+        Optional Query Parameters:
+
+        mergeRoles: Boolean value to specify whether to merge existing roles and new roles or to overwrite existing roles. Defaults to true
+
+
+        JSON Parameters:
+
+        environment: UUID of Environment to perform the operation on
+
+        roles: JSON Array of Role objects to add
+
+        custom_roles: JSON Array of CustomRole objects to add
+
+        environment_users: JSON Array of EnvironmentUser objects to add roles to
+
+        ids: JSON Array of User UUIDs, User Logins, or EnvironmentUser UUIDs to add roles to
+
+
+        Permissions:
+
+        To add Roles or CustomRoles an EnvironmentUser, the logged in User must have permissions to UPDATE this environment. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment or if they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: bulkCreateOrUpdateEnvironmentUsers
+      parameters:
+      - name: mergeRoles
+        in: query
+        schema:
+          type: boolean
+          default: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvironmentUsers'
+        required: true
+      responses:
+        '200':
+          description: EnvironmentUsers updated
+        '403':
+          description: You don't have the required permissions to perform this operation on one or more of the specified Users.
+        '404':
+          description: Environment, User, or Role not found
+    delete:
+      tags:
+      - environmentuser-v1
+      summary: Delete a set of EnvironmentUsers from a given Environment
+      description: 'Deletes a set of EnvironmentUsers from a given Environment.
+
+
+        JSON Parameters:
+
+        environment: UUID of Environment to perform the operation on
+
+        ids: JSON Array of User UUIDs, User Logins, or EnvironmentUser UUIDs to delete
+
+
+        Permissions:
+
+        To delete EnvironmentUsers, the logged in User must have permissions to UPDATE this environment. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment or if they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: bulkDeleteEnvironmentUsers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvironmentUsers'
+        required: true
+      responses:
+        '204':
+          description: EnvironmentUsers deleted
+        '403':
+          description: You don't have the required permissions to perform this operation on one or more of the specified Users.
+        '404':
+          description: Environment, User, Role, or EnvironmentUser not found
+  /api/environmentusers/role:
+    delete:
+      tags:
+      - environmentuser-v1
+      summary: Remove a specified list of Default and Custom Roles from a set of…
+      description: 'Removes a specified list of Roles and Custom Roles for a group of EnvironmentUsers.
+
+        Requires Environment UUID. Requires either JSON Array of EnvironmentUser objects or JSON Array of User UUIDs or Logins to find EnvironmentUsers to remove roles from.
+
+        JSON Parameters:
+
+        environment: UUID of Environment to perform the operation on
+
+        roles: JSON Array of Role objects to remove
+
+        custom_roles: JSON Array of CustomRole objects to remove
+
+        environmentUsers: (Key 1) JSON Array of EnvironmentUser objects to remove roles fromids: (Key 2) JSON Array of User UUIDs and User Logins to remove roles from
+
+
+        Permissions:
+
+        To remove Roles or CustomRoles an EnvironmentUser, the logged in User must have permissions to UPDATE this environment. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment or if they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: bulkRemoveRolesFromEnvironmentUsers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvironmentUsers'
+        required: true
+      responses:
+        '200':
+          description: EnvironmentUsers deleted
+        '404':
+          description: Environment, User, Role, or EnvironmentUser not found
+        '403':
+          description: You don't have the required permissions to perform this operation on one or more of the specified Users.
+  /api/environmentuser:
+    put:
+      tags:
+      - environmentuser-v1
+      summary: Update an EnvironmentUser
+      description: 'Updates an EnvironmentUser in an Environment.
+
+        The user field must contain a User UUID or Login and the environment field must be contain an Environment''s UUID in order to find the EnvironmentUser to update.
+
+
+        JSON Parameters:
+
+        user: (Key 1) Login or UUID of User to update EnvironmentUser for
+
+        environment: (Key 1) UUID of Environment to create EnvironmentUser in
+
+        defaultRoles: JSON Array of Default Roles to grant to the User
+
+        customRoles: JSON Array of Custom Roles to grant to the User
+
+
+        Returns:
+
+        EnvironmentUser object updated
+
+        Permissions:
+
+        To update an EnvironmentUser, the logged in User must have permissions to UPDATE this environment. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment or if they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: updateEnvironmentUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvironmentUser'
+        required: true
+      responses:
+        '200':
+          description: EnvironmentUser updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUser'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: EnvironmentUser, Environment OR User not found
+    post:
+      tags:
+      - environmentuser-v1
+      summary: Create an EnvironmentUser
+      description: 'Creates an EnvironmentUser in an Environment.
+
+
+        JSON Parameters:
+
+        user: Login or UUID of User to create EnvironmentUser for
+
+        environment: UUID of Environment to create EnvironmentUser in
+
+        id: (Optional) UUID to create EnvironmentUser with
+
+        defaultRoles: JSON Array of Default Roles to grant to the User
+
+        customRoles: JSON Array of Custom Roles to grant to the User
+
+
+        Constraints:
+
+        EnvironmentUser must not already exist for the given User/Environment combination.
+
+
+        Returns:
+
+        EnvironmentUser object created
+
+        Permissions:
+
+        To create an EnvironmentUser, the logged in User must have permissions to UPDATE this environment. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment or if they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: createEnvironmentUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvironmentUser'
+        required: true
+      responses:
+        '201':
+          description: EnvironmentUser created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUser'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Environment or User not found
+    delete:
+      tags:
+      - environmentuser-v1
+      summary: Delete an EnvironmentUser
+      description: 'Deletes an EnvironmentUser in an Environment.
+
+        The user field must contain a User UUID or Login and the environment field must be contain an Environment''s UUID in order to find the EnvironmentUser to delete.
+
+
+        JSON Parameters:
+
+        user: (Key 1) Login or UUID of User to delete EnvironmentUser for
+
+        environment: (Key 1) UUID of Environment to delete EnvironmentUser in
+
+
+        Permissions:
+
+        To delete an EnvironmentUser, the logged in User must have permissions to UPDATE this environment. A User can UPDATE an Environment if they have the ''manageEnvironment'' permission granted to them on that Environment or if they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for UPDATE on the following sets of environments.
+
+        - manageEnvironment allows for UPDATE on any internal non-production Environment
+
+        - manageEnvironment and manageExternal allows for UPDATE on any non-production Environment (internal or external)
+
+        - manageEnvironment and manageProduction allows for UPDATE on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for UPDATE on all Environments'
+      operationId: deleteEnvironmentUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvironmentUser'
+        required: true
+      responses:
+        '204':
+          description: EnvironmentUser deleted
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: EnvironmentUser, Environment OR User not found
+  /api/export/environmentusers/environment/{envId}:
+    get:
+      tags:
+      - environmentuser-v1
+      summary: Exports the EnvironmentUsers from the environment specified
+      description: 'Exports the EnvironmentUsers from the environment specified in the URL. Data will be returnedas an attachment in a series of chunks.
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to read
+
+        Optional Query Parameters:
+
+        roles: Comma separated list of Role and CustomRole names. Only user''s with a Role matching the supplied ones will be exported
+
+        locale: If specified, translates the CSV headers to the specified locale. Throws an exception if locale not supported. If not provided, defaults to en_US
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment or they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment'
+      operationId: exportEnvironmentUsers
+      parameters:
+      - name: envId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: roles
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: locale
+        in: query
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: CSV file with requested Environment Users
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Environment NOT found
+  /api/environmentuser/{envId}/{userId}:
+    get:
+      tags:
+      - environmentuser-v1
+      summary: Get the EnvironmentUser for a given User in the given Environment
+      description: 'Gets the EnvironmentUser with the specified Environment and specified User login or UUID.
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to readuserId: UUID or login of the User to look for
+
+        Returns:
+
+        EnvironmentUser object with the specified login or User Id on the specified Environment.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment or they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment'
+      operationId: getEnvironmentUser
+      parameters:
+      - name: envId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: X-FD-Cldy-Apikey
+        in: header
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested Environment User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUser'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Environment, User or EnvironmentUser not found
+  /api/environmentusers/role/{roleName}:
+    get:
+      tags:
+      - environmentuser-v1
+      summary: Get a List of EnvironmentUsers with a given Default Role
+      description: 'Gets a List of EnvironmentUsers with a given default Role across all Environments.
+
+
+        URL Path Parameters:
+
+        roleName: Name of the Role to query on
+
+
+        Optional Query Parameters:
+
+        start: Start index for pagination
+
+        pageSize: Page size of paginated result
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''customer_name'', and ''environment_name''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        Permissions:
+
+        Logged in User must have Frontdoor role FDAdmin or the manageFrontdoorSettings permission on the environment'
+      operationId: findEnvironmentUsersByRole
+      parameters:
+      - name: roleName
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      responses:
+        '200':
+          description: Requested EnvironmentUsers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUser'
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/environmentusers/contacts/{environmentId}:
+    get:
+      tags:
+      - environmentuser-v1
+      summary: Get a PageResult of Contacts in the specified Environment
+      description: 'Gets a PageResult of Contacts in the Environment specified.
+
+
+        URL Path Parameters:
+
+        environmentId: Id of the Environment to get users that have a role in
+
+
+        Optional Query Parameters:
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        roles: Comma separated list of Role and CustomRole names. If a User has at least one of the Roles specified on the Environment, they will be returned in PageResult as above. Defaults to empty
+
+
+        pageSize: Page size of paginated result
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''email'', and ''full_name''. Denote descending sort with a ''-'' before the sort parameter. Defaults to ''login''.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment or they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on all Environments
+
+
+        Filtered Results:
+
+        A Customer User with access to an Customer Environment can read contact information of other Users with access to that same Environment that belong to the same authentication Domain. Additionally, that User may also read contact information of any Users with access to that Environment that belongs to Apptio or a formally designated ''partner'' authentication Domain.
+
+
+        Conversely, a ''partner'' User can view contact information for any user of that Environment if the User has access to that Environment and belongs to an authentication Domain thats designating the partner domain formally as a partner. Contact information for Apptio Users with access to the Environment is also visible to the ''partner'' User.
+
+
+        An Apptio User with access to an Environment can see Contact information for all Users with access to that Environment
+
+
+        If the User doesn''t belong to the authentication Domain of the Environment, and are not fromApptio or a formally designated partner, they will not be able to see contact information even if they have access to the Environment.
+
+        Full Name, username and email are considered contact information.'
+      operationId: findContactsByEnvironment
+      parameters:
+      - name: environmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      - name: roles
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      responses:
+        '200':
+          description: Requested Contacts for Environment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+        '404':
+          description: Requested Environment NOT found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+      deprecated: true
+  /api/environmentusers/environment/{envId}:
+    get:
+      tags:
+      - environmentuser-v1
+      summary: Get a PageResult of EnvironmentUsers in the specified Environment
+      description: 'Gets a PageResult of EnvironmentUsers in the environment specified.
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to read
+
+        Optional Query Parameters:
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        roles: Comma separated list of Role and CustomRole names. If a User has at least one of the Roles specified on the Environment, they will be returned in PageResult as above. Defaults to no filter.
+
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''customer_name'', and ''environment_name''. Denote descending sort with a ''-'' before the sort parameter. Defaults to''login''.
+
+
+        If-modified-since header:
+
+        Once a full list is retrieved, updates to the list can be retrieved by specifying the if-modified-since header on requests.
+
+        Please reference https://confluence.apptio.com/display/rnd/Paginated+APIs%2C+Retrieving+updates+to+result+sets%2C+Sorting+and+Search+in+Frontdoor for more information on pagination and retrieving updates to a result set.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment or they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment'
+      operationId: getEnvironmentUsers
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: roles
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      - name: If-Modified-Since
+        in: header
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested Environment Users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUser'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Environment NOT found
+  /api/environmentusers/search/{searchString}:
+    get:
+      tags:
+      - environmentuser-v1
+      summary: Search the given Environment for EnvironmentUsers with logins containing a…
+      description: 'Gets a List of EnvironmentUsers in the specified Environment whose logins contain the search string.
+
+
+        URL Path Parameters:
+
+        searchString: Login to search for
+
+
+        Returns:
+
+        List of EnvironmentUsers with login containing the search string. Max 100 results returned.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment or they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment, manageExternal and manageProduction allows for READ on all Environments
+
+        Filtered Results:
+
+        A Customer User with access to an Customer Environment can read contact information of other Users with access to that same Environment that belong to the same authentication Domain. Additionally, that User may also read contact information of any Users with access to that Environment that belongs to Apptio or a formally designated ''partner'' authentication Domain.
+
+
+        Conversely, a ''partner'' User can view contact information for any user of that Environment if the User has access to that Environment and belongs to an authentication Domain thats designating the partner domain formally as a partner. Contact information for Apptio Users with access to the Environment is also visible to the ''partner'' User.
+
+
+        An Apptio User with access to an Environment can see Contact information for all Users with access to that Environment
+
+
+        If the User doesn''t belong to the authentication Domain of the Environment, and are not fromApptio or a formally designated partner, they will not be able to see contact information even if they have access to the Environment.
+
+        Full Name, username and email are considered contact information.'
+      operationId: searchEnvironmentUsersByLogin
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: searchString
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Requested Environment Users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUser'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Environment NOT found
+  /api/environmentusers/contacts/search/{searchString}:
+    get:
+      tags:
+      - environmentuser-v1
+      summary: Search the given Environment for Contacts with logins containing a search string
+      description: 'Gets a List of Contacts in the specified Environment whose logins contain the search string.
+
+
+        URL Path Parameters:
+
+        searchString: Login to search for
+
+        hideInactive: Hide inactive User''s from the search results
+
+
+        Returns:
+
+        List of Contacts with login containing the search string. Max 100 results returned.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment or they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on Environment
+
+        Filtered Results:
+
+        A Customer User with access to an Customer Environment can read contact information of other Users with access to that same Environment that belong to the same authentication Domain. Additionally, that User may also read contact information of any Users with access to that Environment that belongs to Apptio or a formally designated ''partner'' authentication Domain.
+
+
+        Conversely, a ''partner'' User can view contact information for any user of that Environment if the User has access to that Environment and belongs to an authentication Domain thats designating the partner domain formally as a partner. Contact information for Apptio Users with access to the Environment is also visible to the ''partner'' User.
+
+
+        An Apptio User with access to an Environment can see Contact information for all Users with access to that Environment
+
+
+        If the User doesn''t belong to the authentication Domain of the Environment, and are not fromApptio or a formally designated partner, they will not be able to see contact information even if they have access to the Environment.
+
+        Full Name, username and email are considered contact information.'
+      operationId: searchContactsLogin
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: searchString
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: hideInactive
+        in: query
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Requested Contacts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUser'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Environment NOT found
+      deprecated: true
+components:
+  schemas:
+    EnvironmentUser:
+      type: object
+      properties:
+        customerName:
+          type: string
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        defaultRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        customRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        apiKeyRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/ApiKeyAccess'
+        user:
+          type: string
+        fullname:
+          type: string
+        email:
+          type: string
+        environment:
+          type: string
+          format: uuid
+        environmentName:
+          type: string
+        customer:
+          type: string
+        ipAllowList:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    ApiKeyAccess:
+      type: object
+      properties:
+        environment:
+          type: string
+          format: uuid
+        apiKeyId:
+          type: string
+          format: uuid
+        apiKeyName:
+          type: string
+        user:
+          type: string
+        defaultRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        customRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        customer:
+          type: string
+        environmentName:
+          type: string
+    Role:
+      required:
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        external:
+          type: boolean
+        grantable_by:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        role_filtering:
+          type: string
+        roleAlwaysShown:
+          type: boolean
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        oauthSupportedScope:
+          type: string
+          enum:
+          - ROLE_ONLY
+          - ROLE_AND_SCOPE
+    StringSetParam:
+      type: object
+    StringListParam:
+      type: object
+    Id:
+      required:
+      - id
+      type: object
+      properties:
+        id:
+          type: string
+    Contact:
+      type: object
+      properties:
+        email:
+          type: string
+        fullname:
+          type: string
+        login:
+          type: string
+    CustomRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        environment:
+          type: string
+          format: uuid
+    EnvironmentUsers:
+      type: object
+      properties:
+        size:
+          type: integer
+          format: int32
+        environment:
+          type: string
+          format: uuid
+        environment_users:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/EnvironmentUser'
+        roles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        custom_roles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        ids:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+    Permission:
+      type: object
+      properties:
+        validBefore:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        validFrom:
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        external:
+          type: boolean
+        defaultRoleOnly:
+          type: boolean
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

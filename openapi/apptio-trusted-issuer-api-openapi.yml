@@ -1,0 +1,253 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio trusted issuer API
+  description: Operations for trusted issuer
+tags:
+- name: trusted issuer
+  description: Operations for trusted issuer
+paths:
+  /api/v2/trustedissuer:
+    put:
+      tags:
+      - trusted issuer
+      summary: Update a TrustedIssuer
+      description: 'Updates a TrustedIssuer
+
+
+        Returns:
+
+        TrustedIssuer object updated.
+
+
+        JSON Parameters:
+
+        id: Id of the TrustedIssuer to be updated
+
+
+        Permissions:
+
+        To UPDATE TrustedIssuer, the logged in user must have manageRole on the Frontdoor environment.'
+      operationId: updateTrustedIssuer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrustedIssuer'
+        required: true
+      responses:
+        '200':
+          description: TrustedIssuer updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustedIssuer'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: TrustedIssuer specified does not exist
+    post:
+      tags:
+      - trusted issuer
+      summary: Create Trusted Issuer
+      description: 'Creates Trusted Issuer
+
+
+        Returns:
+
+        Trusted Issuer object created.
+
+
+        JSON Parameters:
+
+        issuerUrl: url of the trusted issuer
+
+        clusterName: name of clusterPermissions:
+
+        To CREATE Trusted Issuer, the logged in user must have manageRole on the Frontdoor environment.'
+      operationId: createTrustedIssuer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrustedIssuer'
+        required: true
+      responses:
+        '201':
+          description: Trusted Issuer created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustedIssuer'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    delete:
+      tags:
+      - trusted issuer
+      summary: Delete a TrustedIssuer
+      description: 'Deletes a TrustedIssuer
+
+
+        JSON Parameters:
+
+        id: id of the TrustedIssuer being deleted
+
+        Permissions:
+
+        To DELETE TrustedIssuers, the logged in user must have manageRole on the Frontdoor environment.'
+      operationId: deleteTrustedIssuer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrustedIssuer'
+        required: true
+      responses:
+        '204':
+          description: TrustedIssuer deleted
+        '404':
+          description: TrustedIssuer specified does not exist
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/trustedissuer/{id}:
+    get:
+      tags:
+      - trusted issuer
+      summary: Get Trusted Issuer with specified ID
+      description: 'Get Trusted Issuer with specified ID
+
+
+        URL Path Parameters:
+
+        name: id of the Trusted Issuer to retrieve
+
+
+        Returns:
+
+        Trusted Issuer object found.
+
+
+        Permissions:
+
+        To READ TrustedIssuers, the logged in user must be an Apptian.'
+      operationId: getTrustedIssuer
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Requested Trusted Issuer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustedIssuer'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Trusted Issuer with that id does not exist.
+        '401':
+          description: You are not authorized to make this call. Ensure proper authentication headers are set.
+  /api/v2/trustedissuers:
+    get:
+      tags:
+      - trusted issuer
+      summary: Get all Trusted Issuers
+      description: 'Get all Trusted Issuers
+
+
+        Returns:
+
+        Trusted Issuer objects found.
+
+
+        Permissions:
+
+        To READ TrustedIssuers, the logged in user must be an Apptian.'
+      operationId: getTrustedIssuers
+      responses:
+        '200':
+          description: Requested Trusted Issuer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustedIssuer'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '401':
+          description: You are not authorized to make this call. Ensure proper authentication headers are set.
+  /api/v2/synchronize/trustedissuer:
+    post:
+      tags:
+      - trusted issuer
+      summary: Synchronize TrustedIssuer
+      description: 'Synchronize TrustedIssuer. Calls POST api/v2/trustedissuer on each configured Frontdoor instance.
+
+        Returns:
+
+        The api response from each Frontdoor instance
+
+
+        Permissions:
+
+        To globally create a TrustedIssuer, the logged in user must have manageRole on the Frontdoor environment.'
+      operationId: synchronizeTrustedIssuer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrustedIssuer'
+        required: true
+      responses:
+        '201':
+          description: Trusted Issuer created across synchronization regions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustedIssuer'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+components:
+  schemas:
+    TrustedIssuer:
+      required:
+      - clusterName
+      - id
+      - issuerUrl
+      - region
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        issuerUrl:
+          maxLength: 2048
+          minLength: 6
+          pattern: ^https?://[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]
+          type: string
+        clusterName:
+          maxLength: 100
+          minLength: 1
+          type: string
+        region:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

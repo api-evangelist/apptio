@@ -1,0 +1,36 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio O Auth Metadata API
+  description: Operations for OAuth 2.1 metadata
+tags:
+- name: OAuthMetadata
+  description: Operations for OAuth 2.1 metadata
+paths:
+  /.well-known/oauth-authorization-server:
+    get:
+      tags:
+      - OAuthMetadata
+      summary: OAuth Authorization Server Metadata (RFC 8414)
+      description: Returns metadata about this OAuth 2.0 authorization server.
+      operationId: oauthAuthorizationServerMetadata
+      responses:
+        '200':
+          description: Authorization server metadata
+  /.well-known/oauth-protected-resource:
+    get:
+      tags:
+      - OAuthMetadata
+      summary: OAuth Protected Resource Metadata (RFC 9728)
+      description: Returns metadata about this OAuth 2.0 protected resource, including the authorization servers it trusts and supported token mechanisms.
+      operationId: oauthProtectedResource
+      responses:
+        '200':
+          description: Protected resource metadata
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

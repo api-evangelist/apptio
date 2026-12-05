@@ -1,0 +1,63 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio SCIM Bulk API
+  description: SCIM 2.0 Bulk Operations (not supported)
+tags:
+- name: scim-bulk
+  description: SCIM 2.0 Bulk Operations (not supported)
+paths:
+  /api/scim/{domain}/v2/Bulk:
+    post:
+      tags:
+      - scim-bulk
+      summary: Bulk operations (not supported)
+      operationId: bulkPost
+      parameters:
+      - name: domain
+        in: path
+        description: Domain identifier
+        required: true
+        schema:
+          type: string
+      responses:
+        '401':
+          description: Authentication required
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+        '501':
+          description: Operation not supported
+          content:
+            application/scim+json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScimError'
+components:
+  schemas:
+    ScimError:
+      type: object
+      properties:
+        schemas:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        scimType:
+          type: string
+        detail:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

@@ -1,0 +1,1295 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Environmentuser API
+  description: Operations for EnvironmentsUsers
+tags:
+- name: environmentuser
+  description: Operations for EnvironmentsUsers
+paths:
+  /api/v2/environmentusers/user/{userId}:
+    get:
+      tags:
+      - environmentuser
+      summary: Get all EnvironmentUsers for a User
+      description: 'Gets a list of EnvironmentUser objects for a given User.
+
+
+        URL Path Parameters:
+
+        userId: Login or UUID of the User to read
+
+
+        Optional Query Parameters:
+
+        aaaAccess: If true and User is an Apptio User, include non frontdoor-managed Environments where the user has access to non frontdoor-managed Environments granted by DART
+
+        Returns:
+
+        List of EnvironmentUser objects for the User specified
+
+
+        Constraints:
+
+        Only EnvironmentUser objects on Environments that the logged in User can see will be shown.
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment'
+      operationId: getEnvironmentUsersForUser_1
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: aaaAccess
+        in: query
+        description: Include Environments that are not Frontdoor managed
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Roles for all 'visible' Environments a User has access to
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUser'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: User not found
+  /api/v2/environmentusers/environment/{envId}:
+    get:
+      tags:
+      - environmentuser
+      summary: Get a PageResult of EnvironmentUsers in the specified Environment
+      description: 'Gets a PageResult of EnvironmentUsers in the environment specified.
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to read
+
+        Optional Query Parameters:
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        roles: Comma separated list of Role and CustomRole names. If a User has at least one of the Roles specified on the Environment, they will be returned in PageResult as above. Defaults to no filter.
+
+
+        searchString: Query string to filter environment users on by login, full name, and/or email. Searching on full name and email is limited to the visibility of contact information to the logged in user.
+
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''customer_name'', and ''environment_name''. Denote descending sort with a ''-'' before the sort parameter. Defaults to''login''.
+
+
+        export: If specified, results are returned as an streamed CSV
+
+        locale: If exporting and locale specified, translates the CSV headers to the specified locale. Throws an exception if locale not supported. If not provided, defaults to en_US
+
+        If-modified-since header:
+
+        Once a full list is retrieved, updates to the list can be retrieved by specifying the if-modified-since header on requests. The Customer Name and Environment Name fields are assumed to be constant and are not checked for updates. Please reference http://confluence.apptio.com/display/rnd/Paginated+APIs%2C+Retrieving+updates+to+result+sets%2C+Sorting+and+Search+in+Frontdoor for more information on pagination and retrieving updates to a result set.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment or they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment
+
+
+        Filtered Results:
+
+        Visibility of Full Name and Email fields depends on whether or not a user can read the contact information associated with the environment user in the result. A Customer User with access to a Customer Environment can read contact information of other Users with access to that same Environment that belong to the same authentication Domain. Additionally, that User may also read contact information of any Users with access to that Environment that belongs to Apptio or a formally designated ''partner'' authentication Domain.
+
+
+        Conversely, a ''partner'' User can view contact information for any user of that Environment if the User has access to that Environment and belongs to an authentication Domain thats designating the partner domain formally as a partner. Contact information for Apptio Users with access to the Environment is also visible to the ''partner'' User.
+
+
+        An Apptio User with access to an Environment can see Contact information for all Users with access to that Environment
+
+
+        If the User doesn''t belong to the authentication Domain of the Environment, and are not fromApptio or a formally designated partner, they will not be able to see contact information even if they have access to the Environment.
+
+        Full Name and email are considered contact information. If a user''s contact information is not visible to logged-in user, the environment user is still returned with these fields omitted.'
+      operationId: getEnvironmentUsers_1
+      parameters:
+      - name: envId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: roles
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      - name: searchString
+        in: query
+        schema:
+          type: string
+          default: ''
+      - name: export
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: locale
+        in: query
+        schema:
+          type: string
+          default: ''
+      - name: hideInactives
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: If-Modified-Since
+        in: header
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested Environment Users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUser'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Environment NOT found
+  /api/v2/environmentusers/apptianaccess:
+    get:
+      tags:
+      - environmentuser
+      summary: Get all Apptian EnvironmentUsers on CUSTOMER, PARTNER, MSP_CONSUMER, and…
+      description: 'Gets a PageResult of Apptian EnvironmentUsers
+
+
+        Optional Query Parameters:
+
+        customers: the list of customers to include. Defaults to all customers in CUSTOMER, PARTNER, MSP_CONSUMER, and MSP_PROVIDER domains
+
+        excludeCustomers: customers to exclude
+
+        user: filters to specified user only
+
+        accessFilter: filters results
+
+        WITH_MANUAL_GRANTS fetches only environment users with any roles granted outside of break glass
+
+        WITH_AAA_GRANTS fetches only environment users with any roles granted by breaking glass or while glass is broken
+
+        ALL fetches all relevant environment users based on other parameters
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        export: If specified, results are returned as an streamed CSV
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        Returns:
+
+        List of Apptian EnvironmentUsers on CUSTOMER, PARTNER, MSP_CONSUMER, and MSP_PROVIDER domains
+
+
+        Constraints:
+
+        Only Apptian EnvironmentUser objects on Environments on CUSTOMER, PARTNER, MSP_CONSUMER, and MSP_PROVIDER domains will be shown.
+
+        Permissions:
+
+        Logged in User must be Apptio user'
+      operationId: getApptianAccess
+      parameters:
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: user
+        in: query
+        schema:
+          type: string
+      - name: customers
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: excludeCustomers
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: accessFilter
+        in: query
+        schema:
+          type: string
+          default: ALL
+      - name: export
+        in: query
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Requested Environment Users
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/v2/environmentusers/environment/{envId}/search:
+    post:
+      tags:
+      - environmentuser
+      summary: Get a PageResult of EnvironmentUsers in the specified Environment
+      description: 'Gets a PageResult of EnvironmentUsers in the environment specified.
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to read
+
+
+        JSON Parameters:
+
+        user_logins: List of user logins to search by
+
+        sortBy: List of sort parameters. Acceptable values are ''login'', ''customer_name'', and ''environment_name''. Denote descending sort with a ''-'' before the sort parameter. Defaults to''login''.
+
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        page_size: Amount of Users to return. Defaults to 100 max of 500
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment or they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment
+
+
+        Filtered Results:
+
+        Visibility of Full Name and Email fields depends on whether or not a user can read the contact information associated with the environment user in the result. A Customer User with access to a Customer Environment can read contact information of other Users with access to that same Environment that belong to the same authentication Domain. Additionally, that User may also read contact information of any Users with access to that Environment that belongs to Apptio or a formally designated ''partner'' authentication Domain.
+
+
+        Conversely, a ''partner'' User can view contact information for any user of that Environment if the User has access to that Environment and belongs to an authentication Domain thats designating the partner domain formally as a partner. Contact information for Apptio Users with access to the Environment is also visible to the ''partner'' User.
+
+
+        An Apptio User with access to an Environment can see Contact information for all Users with access to that Environment
+
+
+        If the User doesn''t belong to the authentication Domain of the Environment, and are not fromApptio or a formally designated partner, they will not be able to see contact information even if they have access to the Environment.
+
+        Full Name and email are considered contact information. If a user''s contact information is not visible to logged-in user, the environment user is still returned with these fields omitted.'
+      operationId: postSearchEnvironmentUsers
+      parameters:
+      - name: envId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvironmentUserSearch'
+        required: true
+      responses:
+        '200':
+          description: Requested Environment Users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUser'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Environment NOT found
+  /api/v2/environmentusers/search/{searchString}:
+    get:
+      tags:
+      - environmentuser
+      summary: Search the given Environment for EnvironmentUsers with logins containing a…
+      description: 'Gets a List of EnvironmentUsers in the specified Environment whose logins contain the search string.
+
+
+        URL Path Parameters:
+
+        searchString: Login to search for
+
+
+        Returns:
+
+        List of EnvironmentUsers with login containing the search string. Max 100 results returned.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment or they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment
+
+
+        Filtered Results:
+
+        Visibility of Full Name and Email fields depends on whether or not a user can read the contact information associated with the environment user in the result. A Customer User with access to a Customer Environment can read contact information of other Users with access to that same Environment that belong to the same authentication Domain. Additionally, that User may also read contact information of any Users with access to that Environment that belongs to Apptio or a formally designated ''partner'' authentication Domain.
+
+
+        Conversely, a ''partner'' User can view contact information for any user of that Environment if the User has access to that Environment and belongs to an authentication Domain thats designating the partner domain formally as a partner. Contact information for Apptio Users with access to the Environment is also visible to the ''partner'' User.
+
+
+        An Apptio User with access to an Environment can see Contact information for all Users with access to that Environment
+
+
+        If the User doesn''t belong to the authentication Domain of the Environment, and are not fromApptio or a formally designated partner, they will not be able to see contact information even if they have access to the Environment.
+
+        Full Name and email are considered contact information. If a user''s contact information is not visible to logged-in user, the environment user is still returned with these fields omitted.'
+      operationId: searchEnvironmentUsersByLogin_1
+      parameters:
+      - name: envid
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: searchString
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Requested Environment Users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUser'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Environment NOT found
+  /api/v3/environmentusers/user/{userId}:
+    get:
+      tags:
+      - environmentuser
+      summary: Get all EnvironmentUsers for a User
+      description: 'Gets a list of EnvironmentUser objects for a given User.
+
+
+        URL Path Parameters:
+
+        userId: Login or UUID of the User to read
+
+
+        Optional Query Parameters:
+
+        aaaAccess: If true and User is an Apptio User, include non frontdoor-managed Environments where the user has access to non frontdoor-managed Environments granted by DART
+
+        Returns:
+
+        List of EnvironmentUser objects for the User specified
+
+
+        Constraints:
+
+        Only EnvironmentUser objects on Environments that the logged in User can see will be shown.
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment'
+      operationId: getEnvironmentUsersForUser_2
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          maxLength: 80
+          minLength: 1
+          type: string
+      - name: aaaAccess
+        in: query
+        description: Include Environments that are not Frontdoor managed
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Roles for all 'visible' Environments a User has access to
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUserWithSource'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: User not found
+  /api/v3/environmentusers:
+    post:
+      tags:
+      - environmentuser
+      summary: Grant roles to multiple Users in an Environment, optionally with time-limited…
+      description: 'Grants the same roles to each of the given Users in an Environment, keeping each User''s other roles. Behaves like POST /api/environmentusers?mergeRoles=true with the ids form, and additionally accepts an expiry and justification for each granted role. Users without access to the Environment are given access with the roles.
+
+
+        JSON Parameters:
+
+        environment: UUID of the Environment to grant access in
+
+        ids: JSON Array of User UUIDs, User Logins, or EnvironmentUser UUIDs to grant the roles to
+
+        defaultRoles: JSON Array of Default Roles to grant. Each may have an expiryDate and a justification
+
+        customRoles: JSON Array of Custom Roles to grant, by name or id. Each may have an expiryDate and a justification
+
+
+        expiryDate is an ISO-8601 UTC timestamp (e.g. 2026-10-14T00:00:00Z) that must be in the future and no more than 180 days from now. Each granted role is given the expiryDate requested for it: a granted role without one is made permanent, even if the User currently holds it with an expiry. Roles the User holds that aren''t in the request keep their current expiry. A granted role the User held through SSO, SCIM or an entitlement becomes a direct grant. Its expiryDate is cleared the next time SSO, SCIM or the entitlement grants the role again.
+
+        justification is an optional reason for granting the role, up to 900 characters. Whitespace is collapsed and trimmed. A granted role with a justification has it replaced, while one without keeps its current justification.
+
+
+        Permissions:
+
+        Same as POST /api/environmentusers. Changing the expiry of a role a User already holds is subject to the same role restrictions as revoking it.'
+      operationId: bulkGrantEnvironmentUsersV3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvironmentUsersWithGrants'
+        required: true
+      responses:
+        '200':
+          description: EnvironmentUsers updated
+        '400':
+          description: Invalid data submitted, or Environment, User or Role not found
+        '403':
+          description: You don't have the required permissions to perform this operation on one or more of the specified Users.
+  /api/v3/environmentuser:
+    put:
+      tags:
+      - environmentuser
+      summary: Update an EnvironmentUser, optionally with time-limited roles
+      description: 'Replaces an EnvironmentUser''s roles in an Environment. Behaves like PUT /api/environmentuser, and additionally sets an expiry for each role.
+
+
+        JSON Parameters:
+
+        user: (Key 1) Login or UUID of User to update EnvironmentUser for
+
+        environment: (Key 1) UUID of Environment the EnvironmentUser is in
+
+        defaultRoles: JSON Array of the Default Roles the User should hold. Each may have an expiryDate and a justification
+
+        customRoles: JSON Array of the Custom Roles the User should hold. Each may have an expiryDate and a justification
+
+
+        expiryDate is an ISO-8601 UTC timestamp (e.g. 2026-10-14T00:00:00Z) that must be in the future and no more than 180 days from now. The request is the full desired state: a role without an expiryDate is made permanent, even if it currently has an expiry.
+
+        justification is an optional reason for granting the role, up to 900 characters. Whitespace is collapsed and trimmed. Unlike expiryDate, it is not full desired state: a role with a justification has it replaced, while a role without one (omitted, null or blank) keeps its current justification. A newly granted role without one has no justification.
+
+
+        Returns:
+
+        EnvironmentUser updated, with each role''s source, expiryDate, justification and grantedBy (login of the user who last granted it)
+
+
+        Permissions:
+
+        Same as PUT /api/environmentuser'
+      operationId: updateEnvironmentUserV3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvironmentUserWithSource'
+        required: true
+      responses:
+        '200':
+          description: EnvironmentUser updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUserWithSource'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: EnvironmentUser, Environment OR User not found
+    post:
+      tags:
+      - environmentuser
+      summary: Create an EnvironmentUser, optionally with time-limited roles
+      description: 'Creates an EnvironmentUser in an Environment. Behaves like POST /api/environmentuser, and additionally accepts an expiry for each granted role.
+
+
+        JSON Parameters:
+
+        user: Login or UUID of the User to grant access to
+
+        environment: UUID of the Environment to grant access in
+
+        defaultRoles: JSON Array of Default Roles to grant. Each may have an expiryDate and a justification
+
+        customRoles: JSON Array of Custom Roles to grant. Each may have an expiryDate and a justification
+
+
+        expiryDate is an ISO-8601 UTC timestamp (e.g. 2026-10-14T00:00:00Z) that must be in the future and no more than 180 days from now. A role without an expiryDate is granted permanently.
+
+        justification is an optional reason for granting the role, up to 900 characters. Whitespace is collapsed and trimmed.
+
+
+        Returns:
+
+        EnvironmentUser created, with each role''s source, expiryDate, justification and grantedBy (login of the user who granted it)
+
+
+        Permissions:
+
+        Same as POST /api/environmentuser'
+      operationId: createEnvironmentUserV3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvironmentUserWithSource'
+        required: true
+      responses:
+        '201':
+          description: EnvironmentUser created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUserWithSource'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Environment or User not found
+  /api/v3/environmentusers/environment/{envId}:
+    get:
+      tags:
+      - environmentuser
+      summary: Get a PageResult of EnvironmentUsers in the specified Environment
+      description: 'Gets a PageResult of EnvironmentUsers in the environment specified.
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to read
+
+        Optional Query Parameters:
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        pageSize: Amount of Users to return. Defaults to 100
+
+        roles: Comma separated list of Role and CustomRole names. If a User has at least one of the Roles specified on the Environment, they will be returned in PageResult as above. Defaults to no filter.
+
+
+        searchString: Query string to filter environment users on by login, full name, and/or email. Searching on full name and email is limited to the visibility of contact information to the logged in user.
+
+
+        sortBy: Comma separated list of sort parameters. Acceptable values are ''login'', ''customer_name'', and ''environment_name''. Denote descending sort with a ''-'' before the sort parameter. Defaults to''login''.
+
+
+        export: If specified, results are returned as an streamed CSV
+
+        locale: If exporting and locale specified, translates the CSV headers to the specified locale. Throws an exception if locale not supported. If not provided, defaults to en_US
+
+        If-modified-since header:
+
+        Once a full list is retrieved, updates to the list can be retrieved by specifying the if-modified-since header on requests. The Customer Name and Environment Name fields are assumed to be constant and are not checked for updates. Please reference http://confluence.apptio.com/display/rnd/Paginated+APIs%2C+Retrieving+updates+to+result+sets%2C+Sorting+and+Search+in+Frontdoor for more information on pagination and retrieving updates to a result set.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment or they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment
+
+
+        Filtered Results:
+
+        Visibility of Full Name and Email fields depends on whether or not a user can read the contact information associated with the environment user in the result. A Customer User with access to a Customer Environment can read contact information of other Users with access to that same Environment that belong to the same authentication Domain. Additionally, that User may also read contact information of any Users with access to that Environment that belongs to Apptio or a formally designated ''partner'' authentication Domain.
+
+
+        Conversely, a ''partner'' User can view contact information for any user of that Environment if the User has access to that Environment and belongs to an authentication Domain thats designating the partner domain formally as a partner. Contact information for Apptio Users with access to the Environment is also visible to the ''partner'' User.
+
+
+        An Apptio User with access to an Environment can see Contact information for all Users with access to that Environment
+
+
+        If the User doesn''t belong to the authentication Domain of the Environment, and are not fromApptio or a formally designated partner, they will not be able to see contact information even if they have access to the Environment.
+
+        Full Name and email are considered contact information. If a user''s contact information is not visible to logged-in user, the environment user is still returned with these fields omitted.'
+      operationId: getEnvironmentUsers_2
+      parameters:
+      - name: envId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: start
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '0'
+      - name: pageSize
+        in: query
+        schema:
+          type: object
+          properties:
+            asInt:
+              type: integer
+              format: int32
+            empty:
+              type: boolean
+            present:
+              type: boolean
+          default: '100'
+      - name: roles
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringSetParam'
+      - name: sortBy
+        in: query
+        schema:
+          $ref: '#/components/schemas/StringListParam'
+      - name: searchString
+        in: query
+        schema:
+          type: string
+          default: ''
+      - name: export
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: locale
+        in: query
+        schema:
+          type: string
+          default: ''
+      - name: hideInactives
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: If-Modified-Since
+        in: header
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Requested Environment Users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUserWithSource'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Environment NOT found
+  /api/v3/environmentusers/environment/{envId}/search:
+    post:
+      tags:
+      - environmentuser
+      summary: Get a PageResult of EnvironmentUsers (with source) in the specified Environment
+      description: 'Gets a PageResult of EnvironmentUsers in the environment specified.
+
+
+        URL Path Parameters:
+
+        envId: UUID of the Environment to read
+
+
+        JSON Parameters:
+
+        user_logins: List of user logins to search by
+
+        sortBy: List of sort parameters. Acceptable values are ''login'', ''customer_name'', and ''environment_name''. Denote descending sort with a ''-'' before the sort parameter. Defaults to''login''.
+
+
+        start: Index at which to get the next page of results. Defaults to 0
+
+        page_size: Amount of Users to return. Defaults to 100 max of 500
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment or they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment
+
+
+        Filtered Results:
+
+        Visibility of Full Name and Email fields depends on whether or not a user can read the contact information associated with the environment user in the result. A Customer User with access to a Customer Environment can read contact information of other Users with access to that same Environment that belong to the same authentication Domain. Additionally, that User may also read contact information of any Users with access to that Environment that belongs to Apptio or a formally designated ''partner'' authentication Domain.
+
+
+        Conversely, a ''partner'' User can view contact information for any user of that Environment if the User has access to that Environment and belongs to an authentication Domain thats designating the partner domain formally as a partner. Contact information for Apptio Users with access to the Environment is also visible to the ''partner'' User.
+
+
+        An Apptio User with access to an Environment can see Contact information for all Users with access to that Environment
+
+
+        If the User doesn''t belong to the authentication Domain of the Environment, and are not fromApptio or a formally designated partner, they will not be able to see contact information even if they have access to the Environment.
+
+        Full Name and email are considered contact information. If a user''s contact information is not visible to logged-in user, the environment user is still returned with these fields omitted.'
+      operationId: postSearchEnvironmentUsers_1
+      parameters:
+      - name: envId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvironmentUserSearch'
+        required: true
+      responses:
+        '200':
+          description: Requested Environment Users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUserWithSource'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Environment NOT found
+  /api/v3/environmentusers/search/{searchString}:
+    get:
+      tags:
+      - environmentuser
+      summary: Search the given Environment for EnvironmentUsers with logins containing a…
+      description: 'Gets a List of EnvironmentUsers in the specified Environment whose logins contain the search string.
+
+
+        URL Path Parameters:
+
+        searchString: Login to search for
+
+
+        Returns:
+
+        List of EnvironmentUsers with login containing the search string. Max 100 results returned.
+
+
+        Permissions:
+
+        Logged in User must have permissions to READ the Environment. A User can READ the Environment if they have any Role granted to them on the Environment or they have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of environments.
+
+        - manageEnvironment or readEnvironment allows for READ on any internal non-production Environment
+
+        - manageEnvironment or readEnvironment and manageExternal allows for READ on any non-production Environment (internal or external)
+
+        - manageEnvironment or readEnvironment and manageProduction allows for READ on any internal Environment (production or non-production)
+
+        - manageEnvironment or readEnvironment, manageProduction, and manageExternal allows for READ on any internal, external, or production Environment
+
+
+        Filtered Results:
+
+        Visibility of Full Name and Email fields depends on whether or not a user can read the contact information associated with the environment user in the result. A Customer User with access to a Customer Environment can read contact information of other Users with access to that same Environment that belong to the same authentication Domain. Additionally, that User may also read contact information of any Users with access to that Environment that belongs to Apptio or a formally designated ''partner'' authentication Domain.
+
+
+        Conversely, a ''partner'' User can view contact information for any user of that Environment if the User has access to that Environment and belongs to an authentication Domain thats designating the partner domain formally as a partner. Contact information for Apptio Users with access to the Environment is also visible to the ''partner'' User.
+
+
+        An Apptio User with access to an Environment can see Contact information for all Users with access to that Environment
+
+
+        If the User doesn''t belong to the authentication Domain of the Environment, and are not fromApptio or a formally designated partner, they will not be able to see contact information even if they have access to the Environment.
+
+        Full Name and email are considered contact information. If a user''s contact information is not visible to logged-in user, the environment user is still returned with these fields omitted.'
+      operationId: searchEnvironmentUsersByLogin_2
+      parameters:
+      - name: envid
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: searchString
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Requested Environment Users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentUserWithSource'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+        '404':
+          description: Environment NOT found
+components:
+  schemas:
+    ApiKeyAccess:
+      type: object
+      properties:
+        environment:
+          type: string
+          format: uuid
+        apiKeyId:
+          type: string
+          format: uuid
+        apiKeyName:
+          type: string
+        user:
+          type: string
+        defaultRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        customRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        customer:
+          type: string
+        environmentName:
+          type: string
+    EnvironmentUser:
+      type: object
+      properties:
+        customerName:
+          type: string
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        defaultRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        customRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomRole'
+        apiKeyRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/ApiKeyAccess'
+        user:
+          type: string
+        fullname:
+          type: string
+        email:
+          type: string
+        environment:
+          type: string
+          format: uuid
+        environmentName:
+          type: string
+        customer:
+          type: string
+        ipAllowList:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    Role:
+      required:
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        external:
+          type: boolean
+        grantable_by:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        role_filtering:
+          type: string
+        roleAlwaysShown:
+          type: boolean
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        oauthSupportedScope:
+          type: string
+          enum:
+          - ROLE_ONLY
+          - ROLE_AND_SCOPE
+    EnvironmentUsersWithGrants:
+      required:
+      - environment
+      - ids
+      type: object
+      properties:
+        environment:
+          type: string
+          format: uuid
+        ids:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+        defaultRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/EnvUserRole'
+        customRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/EnvUserCustomRole'
+    StringSetParam:
+      type: object
+    StringListParam:
+      type: object
+    Id:
+      required:
+      - id
+      type: object
+      properties:
+        id:
+          type: string
+    CustomRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        permissions:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        description:
+          type: string
+        environment:
+          type: string
+          format: uuid
+    EnvironmentUserWithSource:
+      type: object
+      properties:
+        customerName:
+          type: string
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        defaultRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/EnvUserRole'
+        customRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/EnvUserCustomRole'
+        apiKeyRoles:
+          uniqueItems: true
+          type: array
+          items:
+            $ref: '#/components/schemas/ApiKeyAccess'
+        user:
+          type: string
+        fullname:
+          type: string
+        email:
+          type: string
+        environment:
+          type: string
+          format: uuid
+        environmentName:
+          type: string
+        customer:
+          type: string
+        ipAllowList:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    EnvUserCustomRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        environment:
+          type: string
+          format: uuid
+        source:
+          type: string
+        expiryDate:
+          type: string
+          format: date-time
+        justification:
+          maxLength: 900
+          minLength: 0
+          type: string
+        grantedBy:
+          type: string
+    EnvironmentUserSearch:
+      type: object
+      properties:
+        user_logins:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        sort_by:
+          type: array
+          items:
+            type: string
+        start:
+          type: integer
+          format: int32
+        page_size:
+          maximum: 500
+          type: integer
+          format: int32
+    EnvUserRole:
+      required:
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 50
+          minLength: 1
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        oauthSupportedScope:
+          type: string
+          enum:
+          - ROLE_ONLY
+          - ROLE_AND_SCOPE
+        source:
+          type: string
+        expiryDate:
+          type: string
+          format: date-time
+        justification:
+          maxLength: 900
+          minLength: 0
+          type: string
+        grantedBy:
+          type: string
+    Permission:
+      type: object
+      properties:
+        validBefore:
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        description:
+          type: string
+        validFrom:
+          type: string
+        applicationTypes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        external:
+          type: boolean
+        defaultRoleOnly:
+          type: boolean
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)

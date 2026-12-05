@@ -1,0 +1,417 @@
+openapi: 3.2.0
+info:
+  contact: {}
+  license: {}
+  title: Apptio Domain V1 API
+  description: Operations for Domains
+tags:
+- name: domain-v1
+  description: Operations for Domains
+paths:
+  /api/domains:
+    get:
+      tags:
+      - domain-v1
+      summary: Get all authentication Domains
+      description: 'Gets a list of authentication Domains visible to the logged in User.
+
+
+        Optional Query Parameters:
+
+        canAdminDirectory: Admin type. If set to null or AdminTypeEnum.READ, list of authentication Domains that can be read by the logged in User will be returned. If set to AdminTypeEnum.READ_DEPENDENTS, list of authentication Domains where the logged in User can read the Users will be returned. If set to AdminTypeEnum.WRITE_DEPENDENTS, then only authentication Domains where the logged in User can modify the Users will be returned.
+
+
+        Returns:
+
+        List of authentication Domains visible to logged in User.
+
+
+        Permissions:
+
+        No permissions are needed to READ the logged in User''s own authentication Domain. The user can read other authentication Domains if they have readDomainUsers or manageDomainUsers permission on any environments belonging to the authentication Domains.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of authentication Domains.
+
+        - readDomain, manageDomain, readUser or manageUser allows for READ of any internal authentication Domain
+
+        - readDomain, manageDomain, readUser or manageUser, and manageExternal allows for READ of any authentication Domain (internal or external)'
+      operationId: getDomains
+      parameters:
+      - name: canAdminDirectory
+        in: query
+        schema:
+          type: string
+          default: READ
+      responses:
+        '200':
+          description: List of authentication Domains visible to the User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+  /api/domain:
+    put:
+      tags:
+      - domain-v1
+      summary: Update the Provisioning settings of an authentication Domain
+      description: 'Updates the Provisioning settings of an authentication Domain. Requires authentication Domain name to find the authentication Domain to update.
+
+        Any optional fields that are not specified will not be updated. To clear a field, submit an empty value.
+
+
+        JSON Parameters:
+
+        name: (Key) Name of the authentication Domain
+
+        loginsDisabled: (Optional) A Boolean flag. If set to true, logins will be disabled on the authentication Domain.
+
+        partnerDomains: (Optional) Domains that are Partners to the Domain.
+
+        domainType: (Optional) The DomainType
+
+        parentDomainId: (Optional) The UUID of the parent MSP Provider domain. Only applicable to MSP Consumer domain types.sessionValidLengthSeconds: (Optional) the time a session is valid for.
+
+        sessionRenewLengthSeconds: (Optional) the time a session can be renewed for.
+
+        Returns:
+
+        Authentication Domain object that was updated
+
+
+        Permissions:
+
+        To update a Domain''s Provisioning settings, the logged in User must have Frontdoor level permission manageProvisioningData plus the appropriate access level permission for the Domain being updated.'
+      operationId: updateDomain
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDomainProvisioningSettings'
+        required: true
+      responses:
+        '200':
+          description: Authentication Domain updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: Authentication Domain not found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    post:
+      tags:
+      - domain-v1
+      summary: Create authentication Domain
+      description: 'Creates an authentication Domain with the specified name.
+
+        If using SSO, then parameters ''sso'' and ''idp'' are required. These values come from the Customer''s PingFederate configuration
+
+
+        JSON Parameters:
+
+        name: Name of the authentication Domain
+
+        description: (Optional) Description of the authentication Domain. Defaults to an empty description
+
+        sso: (Optional, required for SSO) SSO url of the authentication Domain. If not set, authentication Domain will use local authentication instead of SSO authentication
+
+        idp: (Optional, required for SSO) IDP of the authentication Domain used for SSO.
+
+        redirect: (Optional) Redirect url of the authentication Domain used for SSO. Defaults to an empty redirect
+
+        logoutUrl: (Optional) Logout url of the authentication Domain. Defaults to an empty logoutUrl
+
+        consentUrl: (Optional) Consent url of the authentication Domain. Defaults to an empty consentUrl
+
+        loginsDisabled: (Optional) A Boolean flag. If set to true, logins will be disabled on the authentication Domain. Defaults to false
+
+        external: (Optional) A Boolean flag. If set to true, the authentication Domain will be external. Defaults to false
+
+        passwordPolicy: (Optional) Password policy of the authentication Domain. Defaults to DefaultPasswordPolicy
+
+        ssoTestingModeTimeout: (Optional) Date as milliseconds since linux epoch at which this Domain will no longer silence alarms related to SSO login failures
+
+
+        Returns:
+
+        Authentication Domain object that was created
+
+
+        Constraints:
+
+        Authentication Domain names must be unique
+
+
+        Permissions:
+
+        To create an authentication Domain, the logged in User must have Frontdoor level permissions.
+
+        - manageDomain allows for CREATE of any internal authentication Domain
+
+        - manageDomain and manageExternal allows for CREATE of any authentication Domain (internal or external)'
+      operationId: createDomain
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Domain'
+        required: true
+      responses:
+        '201':
+          description: Authentication Domain created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid data submitted
+        '403':
+          description: You don't have the required permissions to perform this operation.
+    delete:
+      tags:
+      - domain-v1
+      summary: Delete an authentication Domain
+      description: 'Deletes an authentication Domain. Requires authentication Domain name to find the authentication Domain to delete.
+
+
+        JSON Parameters:
+
+        name: (Key) Name of the authentication Domain
+
+
+        Constraints:
+
+        Authentication Domain to be deleted must not contain any Users.
+
+
+        Permissions:
+
+        To delete an authentication Domain, the logged in User must have Frontdoor level permissions.
+
+        - manageDomain allows for DELETE of any internal authentication Domain
+
+        - manageDomain and manageExternal allows for DELETE of any authentication Domain (internal or external)'
+      operationId: deleteDomain
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Domain'
+        required: true
+      responses:
+        '204':
+          description: Authentication Domain deleted
+        '400':
+          description: Invalid data submitted
+        '404':
+          description: Authentication Domain not found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+  /api/domain/{name}:
+    get:
+      tags:
+      - domain-v1
+      summary: Get authentication Domain by name
+      description: 'Gets the authentication Domain with the specified name.
+
+
+        URL Path Parameters:
+
+        name: Name of the authentication Domain to retrieve
+
+
+        Returns:
+
+        Authentication Domain object found
+
+
+        Permissions:
+
+        No permissions are needed to READ the logged in User''s own authentication Domain.
+
+        A User of a different authentication Domain can read the specified authentication Domain if they havereadDomainUsers or manageDomainUsers permission on any environment belonging to the Customer''s authentication Domain or have the MSP Admin role on the MSP Provider environment in the parent domain.
+
+        Additionally, Frontdoor level permissions allow for READ on the following sets of authentication Domains.
+
+        - manageDomain or readDomain allows for READ of any internal authentication Domain
+
+        - manageDomain or readDomain and manageExternal allows for READ of any authentication Domain (internal or external)'
+      operationId: getDomain
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+          default: apptio
+      responses:
+        '200':
+          description: Requested authentication Domain found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '404':
+          description: Authentication Domain not found
+        '403':
+          description: You don't have the required permissions to perform this operation.
+components:
+  schemas:
+    Domain:
+      required:
+      - name
+      type: object
+      properties:
+        ssoUsernameValidationDisabled:
+          type: boolean
+        createdBy:
+          type: string
+        updatedBy:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        sf_domain_id:
+          type: string
+        idp:
+          type: string
+        sso:
+          type: string
+        supportedEmailDomains:
+          type: string
+        enforceEmailWhitelist:
+          type: boolean
+        collectPersonas:
+          type: boolean
+        enableEnhancedUi:
+          type: boolean
+        validateEmailDomain:
+          type: boolean
+        description:
+          type: string
+        logoutUrl:
+          type: string
+        consentUrl:
+          type: string
+        loginsDisabled:
+          type: boolean
+        external:
+          type: boolean
+        rolePrefix:
+          type: string
+        passwordPolicy:
+          type: string
+        idpInitiated:
+          type: boolean
+        idpQueryParams:
+          type: string
+        apiKeyRotationPolicy:
+          type: string
+        apiKeyDisabled:
+          type: boolean
+        partnerDomains:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        parentDomainId:
+          type: string
+        parentDomainName:
+          type: string
+        domainType:
+          type: string
+        noAccessMessage:
+          type: string
+        ssoTestingModeTimeout:
+          type: string
+          format: date-time
+        sessionValidLengthSeconds:
+          type: integer
+          format: int32
+        sessionRenewLengthSeconds:
+          type: integer
+          format: int32
+        oauthAccessTokenValidLengthSeconds:
+          type: integer
+          format: int32
+        oauthRefreshTokenValidLengthSeconds:
+          type: integer
+          format: int32
+        defaultLanguage:
+          type: string
+        supportedLangs:
+          maxItems: 80
+          minItems: 0
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        ssoAllowLocalLogin:
+          type: boolean
+        hasSSOVerify:
+          type: boolean
+        legacySSOEnabled:
+          type: boolean
+        apiKeyCreationRestricted:
+          type: boolean
+        ipAllowList:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        useIpAllowList:
+          type: boolean
+        restrictStandardUserCreation:
+          type: boolean
+        logoUrl:
+          type: string
+        faviconUrl:
+          type: string
+        logoWideUrl:
+          type: string
+        logoDarkUrl:
+          type: string
+        sameLogoLightAndDark:
+          type: boolean
+        scimEnabled:
+          type: boolean
+    UpdateDomainProvisioningSettings:
+      type: object
+      properties:
+        name:
+          type: string
+        sf_domain_id:
+          type: string
+        loginsDisabled:
+          type: boolean
+        partnerDomains:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        domainType:
+          type: string
+        parentDomainId:
+          type: string
+          format: uuid
+        sessionValidLengthSeconds:
+          type: integer
+          format: int32
+        sessionRenewLengthSeconds:
+          type: integer
+          format: int32
+        consentUrl:
+          type: string
+x-provenance:
+  method: harvested
+  publisher: Apptio
+  source: https://frontdoor-au.apptio.com/openapi.json
+  note: split by refine-openapis from the provider's own published document, verified by fetch (openapi/_original/*.fetch.json);
+    stamped by stamp-openapi-provenance.py (roadmap#793)
